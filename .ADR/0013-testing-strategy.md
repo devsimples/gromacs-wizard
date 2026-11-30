@@ -15,12 +15,12 @@ An installer touches many systems (CPUs, GPUs, package managers, compilers, Clau
 - **Properties where the input space is large.** `fast-check` covers job bounds, version ordering, redaction, shell quoting, stream chunking and plan argument validity.
 - **Fakes only at system boundaries.** The probe collector takes an injected `exec`. The assistant is tested against `fixtures/fake-claude.mjs`, a stand-in `claude` executable that speaks `stream-json` and records its arguments. The runner is tested with real child processes, a local HTTP server and real `SIGSTOP`/`SIGCONT`.
 - **One real end-to-end build** on a developer machine before a release (done on 2026-11-30 on macOS: 104/104 GROMACS tests passed).
-- **Automated UI tour** (`npm run ui-smoke`): Electron clicks through screens 1–6, checks the gates (cannot continue without accepting licenses; cannot install without reviewing) and saves screenshots for review.
+- **Automated UI tour** (`npm run ui-smoke`): Electron clicks through the screens, checks the gates (cannot continue without accepting licenses; cannot install without reviewing), saves screenshots and the renderer console, and closes itself even when a step fails. Optional modes ask the local Claude Code a real question (`GW_UI_SMOKE_AI=1`) and run a real installation to the end (`GW_UI_SMOKE_INSTALL=1`).
 - **Real assistant check** with `md-simples ask` against the local Claude Code.
 
 ## Alternatives considered
 
-- **Mock everything.** Fast, but would not have caught issues found by the real runs, such as the `vm_stat` memory reading or the UI panel overflow.
+- **Mock everything.** Fast, but would not have caught issues found by the real runs: the `vm_stat` memory reading, the assistant panel overflowing the window, and a React crash (blank window) caused by `scrollIntoView` returning a Promise in recent Chromium, which also lost the first question after the consent notice.
 
 ## Consequences
 

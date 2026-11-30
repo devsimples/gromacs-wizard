@@ -73,7 +73,17 @@ export function AiPanel(props: {
     [],
   );
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages]);
+  // Block body on purpose: scrollIntoView returns a Promise in recent Chromium, and React would
+  // treat a returned value as the effect's cleanup function and crash the whole UI.
+  useEffect(() => {
+    void endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  const dispatch = (q: string) => {
+    setBusy(true);
+    setMessages((ms) => [...ms, { role: "user", text: q }, { role: "assistant", text: "", pending: true }]);
+    void window.api.ai.ask(q, props.screen);
+  };
 
   const send = (q: string) => {
     if (!q.trim() || busy) return;
@@ -81,9 +91,7 @@ export function AiPanel(props: {
       setQueued(q);
       return;
     }
-    setBusy(true);
-    setMessages((ms) => [...ms, { role: "user", text: q }, { role: "assistant", text: "", pending: true }]);
-    void window.api.ai.ask(q, props.screen);
+    dispatch(q);
   };
 
   useEffect(() => {
@@ -98,7 +106,8 @@ export function AiPanel(props: {
     setConsent(true);
     const q = queued;
     setQueued(undefined);
-    if (q) setTimeout(() => send(q), 0);
+    // Send directly: `send` here still sees the old "no consent" state and would queue again.
+    if (q) dispatch(q);
   };
 
   return (

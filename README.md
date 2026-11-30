@@ -6,6 +6,8 @@ Powered by [DevSimples](https://devsimples.com.br/).
 
 MD Simples is a visual, step-by-step installer for [GROMACS](https://www.gromacs.org/). It checks your computer, asks which features you need, shows you the exact plan, and then downloads, builds, tests and installs GROMACS in your home folder. An optional AI assistant explains the choices and helps you read errors, using the Claude Code you already have installed. It never asks for an API key and never runs anything by itself.
 
+![MD Simples: plan summary with the assistant panel](docs/screenshots/07-assistant.png)
+
 ## Quick start
 
 You need [Node.js](https://nodejs.org/) 22 or newer.
@@ -17,17 +19,65 @@ npm install
 npm run dev
 ```
 
-The installer window opens. Follow the screens:
+The installer window opens. Here is what you will see.
 
-1. **Welcome.** Optionally turn on the AI assistant.
-2. **Licenses.** Accept the licenses of what will be downloaded.
-3. **Machine check.** Every item is green, yellow (works, with a suggested fix) or red (blocks until fixed).
-4. **Features.** GPU, MPI, double precision, PLUMED and more. Defaults are tuned for your machine.
-5. **Method.** Build from source (fastest GROMACS) or a ready-made package (fastest install), plus the version and the installation folder.
-6. **Summary.** The plan in plain words, and the exact commands on the *Commands* tab. Nothing runs before you tick *I have reviewed the plan*.
-7. **Installation.** Progress per step, with a live log. You can cancel and continue later.
-8. **Tests.** Results of the official regression tests, or a diagnosis if something failed.
-9. **Done.** How to start GROMACS in a new terminal, and an optional line added to your shell profile.
+### 1. Welcome
+
+Turn on the optional AI assistant. If Claude Code is installed and logged in, the installer finds it; no API key is needed.
+
+![Welcome screen with the AI assistant turned on](docs/screenshots/01-welcome.png)
+
+### 2. Machine check
+
+After accepting the licenses, the installer inspects your computer. Every item is green, yellow (works, with a suggested fix) or red (blocks until fixed).
+
+![Machine check](docs/screenshots/02-machine-check.png)
+
+### 3. Features
+
+GPU, MPI, double precision, PLUMED and more. Defaults are tuned for your machine, and unavailable features explain why.
+
+![Features](docs/screenshots/03-features.png)
+
+### 4. Method
+
+Build from source (fastest GROMACS) or a ready-made package (fastest install), with the reason for the recommendation, the version and the installation folder.
+
+![Install method](docs/screenshots/04-method.png)
+
+### 5. Summary
+
+The plan in plain words. Nothing runs before you tick *I have reviewed the plan*.
+
+![Plan summary](docs/screenshots/05-summary.png)
+
+The *Commands* tab shows every exact command that will run.
+
+![Exact commands](docs/screenshots/06-commands.png)
+
+### 6. Ask the assistant (optional)
+
+Ask about any screen. The answer comes from your own Claude Code, based on your machine, your plan and the official GROMACS install guide.
+
+![Assistant answering through the local Claude Code](docs/screenshots/07-assistant.png)
+
+### 7. Installation
+
+Progress per step, with a live log. Builds run at low priority and pause if memory runs low. You can cancel and continue later.
+
+![Installation in progress](docs/screenshots/08-installing.png)
+
+### 8. Tests
+
+The official GROMACS regression tests run at the end. If something fails, the installer shows the error, offers a diagnosis and copies a report for the forum.
+
+![Tests passed](docs/screenshots/09-tests.png)
+
+### 9. Done
+
+How to start GROMACS in a new terminal, with an option to add it to your shell profile.
+
+![Done](docs/screenshots/10-done.png)
 
 ## Command line
 
@@ -84,6 +134,15 @@ npm test             # unit and integration tests (Vitest + fast-check)
 npm run typecheck    # TypeScript
 npm run ui-smoke     # automated UI tour; screenshots in out/ui-smoke/
 npm run dist         # package with electron-builder (.dmg / .exe / AppImage)
+```
+
+The UI tour has two optional, slower parts, used to produce the screenshots above:
+
+```bash
+npm run build
+GW_UI_SMOKE=out/ui-smoke GW_UI_SMOKE_AI=1 npx electron-vite preview        # also asks your Claude Code one question
+MDS_INSTALL_ROOT=/tmp/mds/gromacs MDS_WORK_ROOT=/tmp/mds/work \
+  GW_UI_SMOKE=out/ui-smoke GW_UI_SMOKE_INSTALL=1 npx electron-vite preview # also runs a real installation
 ```
 
 ```

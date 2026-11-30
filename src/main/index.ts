@@ -109,7 +109,14 @@ async function assistantCwd(): Promise<string> {
 
 function registerIpc() {
   ipcMain.handle("probe", async (_e, opts: { version?: string; installRoot?: string }) => {
-    current = await probeSession(opts);
+    // MDS_INSTALL_ROOT / MDS_WORK_ROOT override the default folders (demos, CI, screenshots).
+    const installRoot = opts.installRoot ?? process.env.MDS_INSTALL_ROOT;
+    const workRoot = process.env.MDS_WORK_ROOT;
+    current = await probeSession({
+      ...opts,
+      ...(installRoot ? { installRoot } : {}),
+      ...(workRoot ? { workRoot } : {}),
+    });
     return view(current);
   });
 
