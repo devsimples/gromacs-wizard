@@ -1,0 +1,95 @@
+{
+  "name": "md-simples",
+  "productName": "MD Simples",
+  "version": "0.1.0",
+  "description": "Visual GROMACS installer with machine checks and an optional assistant powered by the user's local Claude Code",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "main": "out/main/index.js",
+  "bin": {
+    "md-simples": "out/cli/index.js"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "build:cli": "tsc -p tsconfig.cli.json",
+    "cli": "tsx src/cli/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "dist": "electron-vite build && electron-builder",
+    "ui-smoke": "electron-vite build && GW_UI_SMOKE=out/ui-smoke electron-vite preview"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "fast-check": "^4.11.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "br.com.devsimples.mdsimples",
+    "productName": "MD Simples",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "out/main/**",
+      "out/preload/**",
+      "out/renderer/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/guide",
+        "to": "guide"
+      }
+    ],
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.education",
+      "hardenedRuntime": true
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Science"
+    },
+    "copyright": "Powered by DevSimples — https://devsimples.com.br/"
+  },
+  "author": {
+    "name": "DevSimples",
+    "url": "https://devsimples.com.br/"
+  },
+  "homepage": "https://devsimples.com.br/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/devsimples/gromacs-wizard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/devsimples/gromacs-wizard/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
