@@ -1,6 +1,6 @@
 {
-  "name": "md-simples",
-  "productName": "MD Simples",
+  "name": "gromacs-wizard",
+  "productName": "GROMACS Wizard",
   "version": "0.1.0",
   "description": "Visual GROMACS installer with machine checks and an optional assistant powered by the user's local Claude Code",
   "license": "Apache-2.0",
@@ -8,7 +8,7 @@
   "type": "module",
   "main": "out/main/index.js",
   "bin": {
-    "md-simples": "out/cli/index.js"
+    "gromacs-wizard": "out/cli/index.js"
   },
   "scripts": {
     "dev": "electron-vite dev",
@@ -52,8 +52,8 @@
     "vitest": "^5.1.2"
   },
   "build": {
-    "appId": "br.com.devsimples.mdsimples",
-    "productName": "MD Simples",
+    "appId": "br.com.devsimples.gromacswizard",
+    "productName": "GROMACS Wizard",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -89,13 +89,13 @@
       ],
       "category": "Science"
     },
-    "copyright": "Powered by DevSimples — https://devsimples.com.br/"
+    "copyright": "Copyright 2026 DevSimples"
   },
   "author": {
     "name": "DevSimples",
     "url": "https://devsimples.com.br/"
   },
-  "homepage": "https://devsimples.com.br/",
+  "homepage": "https://github.com/devsimples/gromacs-wizard#readme",
   "repository": {
     "type": "git",
     "url": "https://github.com/devsimples/gromacs-wizard.git"

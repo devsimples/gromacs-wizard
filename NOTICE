@@ -1,4 +1,4 @@
-MD Simples
+gromacs-wizard
 Copyright 2026 DevSimples (https://devsimples.com.br/)
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
@@ -13,5 +13,5 @@ Third-party material included in this repository:
 - fixtures/gromacs-2026.4/ contains short excerpts of GROMACS CMake files from the same
   release, under the same license, used only as test data.
 
-MD Simples is not affiliated with or endorsed by the GROMACS project. GROMACS itself is
+gromacs-wizard is not affiliated with or endorsed by the GROMACS project. GROMACS itself is
 not redistributed: the installer downloads it from the official GROMACS servers.

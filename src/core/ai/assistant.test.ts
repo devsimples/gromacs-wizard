@@ -18,7 +18,7 @@ const ctx = (): AiContext => ({
 });
 
 function run(output: object | undefined, session: AssistantSession, extraEnv: Record<string, string> = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "mds-ai-"));
+  const dir = mkdtempSync(join(tmpdir(), "gw-ai-"));
   const log = join(dir, "calls.jsonl");
   const env = {
     ...process.env,

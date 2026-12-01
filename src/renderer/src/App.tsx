@@ -201,8 +201,8 @@ export function App() {
         <div className="brand">
           <img src="./logo.png" alt="" />
           <div>
-            <strong>MD Simples</strong>
-            <span>GROMACS installer</span>
+            <strong>GROMACS Wizard</strong>
+            <span>Step-by-step installer</span>
           </div>
         </div>
         <ol className="steps">
@@ -218,9 +218,6 @@ export function App() {
             {aiOpen ? "Close assistant" : "Ask the AI"}
           </button>
         )}
-        <a className="powered" href="https://devsimples.com.br/" target="_blank" rel="noreferrer">
-          Powered by <strong>DevSimples</strong>
-        </a>
       </aside>
 
       <main className="content">

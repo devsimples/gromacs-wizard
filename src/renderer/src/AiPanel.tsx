@@ -11,7 +11,7 @@ interface Msg {
   error?: string;
 }
 
-const CONSENT_KEY = "mdsimples-ai-consent";
+const CONSENT_KEY = "gromacs-wizard-ai-consent";
 
 /** Shows whether the user's local Claude Code was found. No API key is ever asked for. */
 export function ClaudeStatus() {

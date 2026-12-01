@@ -1,6 +1,6 @@
 // Small rules used by the desktop main process.
 
-const MARKER = "# Added by MD Simples (GROMACS)";
+const MARKER = "# Added by GROMACS Wizard";
 
 /** Shell startup file, relative to the home folder. */
 export function profileFileFor(shell: string | undefined): string {
@@ -24,8 +24,6 @@ const ALLOWED_HOSTS = new Set([
   "www.intel.com",
   "learn.microsoft.com",
   "console.anthropic.com",
-  "devsimples.com.br",
-  "www.devsimples.com.br",
   "docs.anthropic.com",
 ]);
 

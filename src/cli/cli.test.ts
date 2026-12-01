@@ -15,24 +15,24 @@ function cli(...args: string[]): Promise<{ code: number; stdout: string; stderr:
   });
 }
 
-describe("md-simples CLI", { timeout: 60_000 }, () => {
+describe("gromacs-wizard CLI", { timeout: 60_000 }, () => {
   it("prints the usage with --help, without checking the machine", async () => {
     const r = await cli("--help");
     expect(r.code).toBe(0);
-    expect(r.stdout).toMatch(/^MD Simples — GROMACS installer/);
+    expect(r.stdout).toMatch(/^gromacs-wizard — step-by-step installer for GROMACS/);
     expect(r.stdout).toContain("--enable <f,...>   Turn features on: gpu, mpi, double");
   });
 
   it("prints the usage when no command is given", async () => {
     const r = await cli();
     expect(r.code).toBe(0);
-    expect(r.stdout).toContain("Usage: md-simples <command> [options]");
+    expect(r.stdout).toContain("Usage: gromacs-wizard <command> [options]");
   });
 
   it("fails with the usage for an unknown command", async () => {
     const r = await cli("frobnicate");
     expect(r.code).toBe(1);
-    expect(r.stdout).toContain("Usage: md-simples <command> [options]");
+    expect(r.stdout).toContain("Usage: gromacs-wizard <command> [options]");
   });
 
   it("reports the machine and the checks as JSON", async () => {
@@ -53,7 +53,7 @@ describe("md-simples CLI", { timeout: 60_000 }, () => {
       "--version",
       "2026.4",
       "--install-root",
-      "/tmp/mds-cli-test",
+      "/tmp/gw-cli-test",
       "--enable",
       "double",
       "--disable",
@@ -66,16 +66,16 @@ describe("md-simples CLI", { timeout: 60_000 }, () => {
     expect(r.code).toBe(0);
     const plan = JSON.parse(r.stdout) as Plan;
     expect(plan).toMatchObject({ method: "source", version: "2026.4", jobs: 1 });
-    expect(plan.installPrefix.startsWith("/tmp/mds-cli-test/")).toBe(true);
+    expect(plan.installPrefix.startsWith("/tmp/gw-cli-test/")).toBe(true);
     expect(plan.cmakeOptions).toMatchObject({ GMX_DOUBLE: "ON", GMX_SIMD: "SSE2" });
     expect(plan.steps.map((s) => s.id)).not.toContain("test");
   });
 
   it("prints a readable plan", async () => {
-    const r = await cli("plan", "--method", "source", "--install-root", "/tmp/mds-cli-test");
+    const r = await cli("plan", "--method", "source", "--install-root", "/tmp/gw-cli-test");
     expect(r.code).toBe(0);
     expect(r.stdout).toMatch(/^GROMACS \d{4}\.\d+ · method source · variant /);
-    expect(r.stdout).toContain("Install into: /tmp/mds-cli-test/");
+    expect(r.stdout).toContain("Install into: /tmp/gw-cli-test/");
     expect(r.stdout).toMatch(/\n {2}\d+\. Download GROMACS/);
     expect(r.stdout).toContain("\nActivation: ");
   });
@@ -83,6 +83,6 @@ describe("md-simples CLI", { timeout: 60_000 }, () => {
   it("asks for a question before calling the assistant", async () => {
     const r = await cli("ask");
     expect(r.code).toBe(1);
-    expect(r.stderr).toContain('Usage: md-simples ask "<question>"');
+    expect(r.stderr).toContain('Usage: gromacs-wizard ask "<question>"');
   });
 });

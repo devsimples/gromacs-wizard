@@ -29,7 +29,7 @@ export function mergePath(path: string, extra: string[], exists: (p: string) => 
 }
 
 export function extractMarked(output: string): string | undefined {
-  return /__MDS_BEGIN__([\s\S]*?)__MDS_END__/.exec(output)?.[1];
+  return /__GW_BEGIN__([\s\S]*?)__GW_END__/.exec(output)?.[1];
 }
 
 /** The PATH of the user's login shell (what a terminal would have). */
@@ -37,7 +37,7 @@ export async function loginShellEnv(): Promise<NodeJS.ProcessEnv> {
   if (process.platform === "win32") return { ...process.env };
   const shell = process.env.SHELL ?? "/bin/zsh";
   try {
-    const { stdout } = await run(shell, ["-ilc", 'printf "__MDS_BEGIN__%s__MDS_END__" "$PATH"'], { timeout: 10_000 });
+    const { stdout } = await run(shell, ["-ilc", 'printf "__GW_BEGIN__%s__GW_END__" "$PATH"'], { timeout: 10_000 });
     const path = extractMarked(stdout);
     if (path) return { ...process.env, PATH: path };
   } catch {

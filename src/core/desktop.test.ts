@@ -15,7 +15,7 @@ describe("appendLineOnce", () => {
   const line = "source /home/ana/gromacs/2026.4-cpu/bin/GMXRC";
 
   it("appends the line with an identifying comment", () => {
-    expect(appendLineOnce("export A=1\n", line)).toBe(`export A=1\n\n# Added by MD Simples (GROMACS)\n${line}\n`);
+    expect(appendLineOnce("export A=1\n", line)).toBe(`export A=1\n\n# Added by GROMACS Wizard\n${line}\n`);
   });
 
   it("does not duplicate the line if it is already there", () => {
@@ -29,7 +29,6 @@ describe("isAllowedExternalUrl", () => {
     expect(isAllowedExternalUrl("https://manual.gromacs.org/current/install-guide/index.html")).toBe(true);
     expect(isAllowedExternalUrl("https://gromacs.bioexcel.eu/c/gromacs-user-forum/5")).toBe(true);
     expect(isAllowedExternalUrl("https://console.anthropic.com/settings/keys")).toBe(true);
-    expect(isAllowedExternalUrl("https://devsimples.com.br/")).toBe(true);
     expect(isAllowedExternalUrl("http://manual.gromacs.org/")).toBe(false);
     expect(isAllowedExternalUrl("https://evil.example.com/manual.gromacs.org")).toBe(false);
     expect(isAllowedExternalUrl("file:///etc/passwd")).toBe(false);

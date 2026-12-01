@@ -1,6 +1,6 @@
 # 0011. The product is called MD Simples, powered by DevSimples
 
-- Status: Accepted
+- Status: Superseded by 0015
 - Date: 2026-11-30
 - Related: ADR 0002, ADR 0012
 

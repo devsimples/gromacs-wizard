@@ -257,7 +257,7 @@ describe("App wizard", () => {
         failedStep: "build",
         message: "make exited with code 2",
         excerpt: "error: unknown type name",
-        logFile: "/home/ana/.mdsimples/logs/build.log",
+        logFile: "/home/ana/.gromacs-wizard/logs/build.log",
       },
     });
     await toFeatures(user);

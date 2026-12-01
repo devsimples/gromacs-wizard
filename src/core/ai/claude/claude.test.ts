@@ -118,7 +118,7 @@ describe("Claude Code version", () => {
 
 describe("extractMarked", () => {
   it("reads the PATH printed between markers, ignoring shell banners around it", () => {
-    expect(extractMarked("Welcome!\n__MDS_BEGIN__/usr/bin:/opt/homebrew/bin__MDS_END__\nbye")).toBe(
+    expect(extractMarked("Welcome!\n__GW_BEGIN__/usr/bin:/opt/homebrew/bin__GW_END__\nbye")).toBe(
       "/usr/bin:/opt/homebrew/bin",
     );
     expect(extractMarked("no markers")).toBeUndefined();

@@ -12,7 +12,7 @@ describe("runPlan environment", () => {
   it("runs tools by name from the PATH the machine check used, not only the process PATH", async () => {
     const work = await mkdtemp(join(tmpdir(), "gw-env-"));
     const bin = await mkdtemp(join(tmpdir(), "gw-bin-"));
-    const tool = join(bin, "mds-fake-cmake");
+    const tool = join(bin, "gw-fake-cmake");
     await writeFile(tool, `#!${process.execPath}\nconsole.log("fake cmake ran")\n`);
     await chmod(tool, 0o755);
 
@@ -28,7 +28,7 @@ describe("runPlan environment", () => {
       warnings: [],
       binary: "gmx",
       activation: "",
-      steps: [{ id: "configure", label: "configure", command: "mds-fake-cmake", args: [], resumable: true }],
+      steps: [{ id: "configure", label: "configure", command: "gw-fake-cmake", args: [], resumable: true }],
     };
     const lines: string[] = [];
     const outcome = await runPlan(plan, {

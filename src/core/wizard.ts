@@ -65,7 +65,7 @@ export async function probeSession(opts: ProbeOptions = {}): Promise<Session> {
 
   const paths: Paths = {
     installRoot: opts.installRoot ?? posix.join(toPosix(home), "gromacs"),
-    workRoot: opts.workRoot ?? posix.join(toPosix(home), ".mdsimples"),
+    workRoot: opts.workRoot ?? posix.join(toPosix(home), ".gromacs-wizard"),
   };
   const report = await collectMachineReport(deps, { installRoot: paths.installRoot });
   if (hostWsl && target.kind === "host") {

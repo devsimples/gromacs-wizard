@@ -6,7 +6,7 @@ import type { Choices, MachineReport } from "../types.js";
 import { decide } from "./plan.js";
 
 const req = requirementsFor("2026.4");
-const paths = { workRoot: "/home/ana/.mdsimples", installRoot: "/home/ana/gromacs" };
+const paths = { workRoot: "/home/ana/.gromacs-wizard", installRoot: "/home/ana/gromacs" };
 const base: Choices = { version: "2026.4", method: "source", features: { regressionTests: true, colvars: true } };
 const plan = (m: MachineReport, c: Partial<Choices> = {}) =>
   decide(m, { ...base, ...c, features: { ...base.features, ...c.features } }, req, paths);
@@ -85,7 +85,7 @@ describe("decide (build from source)", () => {
     expect(p.steps.slice(0, 2).map((s) => s.id)).toEqual(["bootstrap", "toolchain"]);
     const configure = p.steps.find((s) => s.id === "configure");
     expect(configure?.command).toMatch(/micromamba$/);
-    expect(configure?.args?.slice(0, 3)).toEqual(["run", "-p", "/home/ana/.mdsimples/env"]);
+    expect(configure?.args?.slice(0, 3)).toEqual(["run", "-p", "/home/ana/.gromacs-wizard/env"]);
   });
 
   it("on macOS without OpenMP, the private environment includes llvm-openmp", () => {

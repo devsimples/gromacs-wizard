@@ -35,7 +35,7 @@ describe.runIf(process.platform !== "win32")("login shell environment", () => {
 
   function fakeShell(path: string) {
     const shell = join(root, "login-shell");
-    writeFileSync(shell, `#!/bin/sh\nprintf '__MDS_BEGIN__%s__MDS_END__' '${path}'\n`);
+    writeFileSync(shell, `#!/bin/sh\nprintf '__GW_BEGIN__%s__GW_END__' '${path}'\n`);
     chmodSync(shell, 0o755);
     vi.stubEnv("SHELL", shell);
   }
@@ -43,7 +43,7 @@ describe.runIf(process.platform !== "win32")("login shell environment", () => {
   beforeEach(async () => {
     vi.resetModules();
     env = await import("./env.js");
-    root = mkdtempSync(join(tmpdir(), "mds-env-"));
+    root = mkdtempSync(join(tmpdir(), "gw-env-"));
   });
 
   afterEach(() => {

@@ -39,7 +39,7 @@ function createWindow() {
     height: 760,
     minWidth: 880,
     minHeight: 640,
-    title: "MD Simples — GROMACS installer",
+    title: "GROMACS Wizard",
     backgroundColor: "#f6f3fc",
     icon: join(here, "../../build/icon.png"),
     webPreferences: {
@@ -109,9 +109,9 @@ async function assistantCwd(): Promise<string> {
 
 function registerIpc() {
   ipcMain.handle("probe", async (_e, opts: { version?: string; installRoot?: string }) => {
-    // MDS_INSTALL_ROOT / MDS_WORK_ROOT override the default folders (demos, CI, screenshots).
-    const installRoot = opts.installRoot ?? process.env.MDS_INSTALL_ROOT;
-    const workRoot = process.env.MDS_WORK_ROOT;
+    // GW_INSTALL_ROOT / GW_WORK_ROOT override the default folders (demos, CI, screenshots).
+    const installRoot = opts.installRoot ?? process.env.GW_INSTALL_ROOT;
+    const workRoot = process.env.GW_WORK_ROOT;
     current = await probeSession({
       ...opts,
       ...(installRoot ? { installRoot } : {}),
@@ -187,7 +187,7 @@ function registerIpc() {
         "--exec",
         "sh",
         "-c",
-        'grep -qxF "$1" "$HOME/.bashrc" || printf "\\n# Added by MD Simples (GROMACS)\\n%s\\n" "$1" >> "$HOME/.bashrc"',
+        'grep -qxF "$1" "$HOME/.bashrc" || printf "\\n# Added by GROMACS Wizard\\n%s\\n" "$1" >> "$HOME/.bashrc"',
         "sh",
         line,
       ]);
@@ -204,7 +204,7 @@ function registerIpc() {
   ipcMain.handle("copyReport", () => {
     const s = need(current, "The machine check");
     const parts = [
-      "## MD Simples — GROMACS installation report",
+      "## GROMACS Wizard installation report",
       "```json",
       JSON.stringify(
         { report: s.report, checks: s.checks, plan: currentPlan?.cmakeOptions, method: currentPlan?.method },
