@@ -70,7 +70,7 @@ describe("decide (build from source)", () => {
   it("without regression tests there is no test step and no test download", () => {
     const p = plan(machine(), { features: { regressionTests: false } });
     expect(p.steps.some((s) => s.id === "test")).toBe(false);
-    expect(p.cmakeOptions.REGRESSIONTEST_DOWNLOAD).toBeUndefined();
+    expect(p.cmakeOptions.REGRESSIONTEST_DOWNLOAD).toBe("OFF");
   });
 
   it("creates the private environment when the system compiler is old and runs cmake inside it", () => {
@@ -157,4 +157,31 @@ describe("decide (binaries)", () => {
     const p = plan(machine(), { method: "conda", features: { plumed: true, h5md: true } });
     expect(p.warnings.join(" ")).toMatch(/plumed.*h5md|h5md.*plumed/);
   });
+
+  it("always sends app-controlled options explicitly, so turning a feature off on a retry takes effect", () => {
+    const p = plan(machine(), {
+      features: { mpi: false, double: false, h5md: false, hwloc: false, gmxapi: false, plumed: false, regressionTests: false },
+    });
+    expect(p.cmakeOptions).toMatchObject({
+      GMX_MPI: "OFF",
+      GMX_DOUBLE: "OFF",
+      GMX_USE_HDF5: "OFF",
+      GMX_HWLOC: "OFF",
+      GMX_PYTHON_PACKAGE: "OFF",
+      GMX_USE_PLUMED: "OFF",
+      REGRESSIONTEST_DOWNLOAD: "OFF",
+    });
+  });
+
+  it("configures with a fresh CMake cache, so an option removed between attempts does not stick", () => {
+    const configure = plan(machine()).steps.find((s) => s.id === "configure");
+    expect(configure?.args).toContain("--fresh");
+  });
+
+  it("ignores MPI, double precision and GPU passed as overrides, so the executable name always matches the build", () => {
+    const p = plan(machine(), { overrides: { GMX_DOUBLE: "ON", GMX_MPI: "ON", GMX_GPU: "CUDA" } });
+    expect(p.cmakeOptions).toMatchObject({ GMX_DOUBLE: "OFF", GMX_MPI: "OFF", GMX_GPU: "OFF" });
+    expect(p.binary).toBe("gmx");
+  });
 });
+

@@ -27,6 +27,11 @@ export type RunOutcome =
 export interface RunnerDeps {
   /** Available RAM in bytes (MemAvailable on Linux, vm_stat on macOS). */
   availableMemory: () => Promise<number>;
+  /**
+   * Environment for every command: the same PATH the machine check used (login shell + extra
+   * folders). A GUI app opened from Finder has a minimal PATH and would miss Homebrew's cmake.
+   */
+  env?: NodeJS.ProcessEnv;
   watchdogIntervalMs?: number;
   watchdog?: WatchdogConfig;
   fetchText?: (url: string) => Promise<string>;
@@ -174,6 +179,7 @@ async function command(
   try {
     const r = await runCommand(c, a, {
       ...(cwd ? { cwd } : {}),
+      ...(ctx.deps.env ? { baseEnv: ctx.deps.env } : {}),
       env,
       ...(ctx.signal ? { signal: ctx.signal } : {}),
       onLine: log,

@@ -5,17 +5,9 @@ import os from "node:os";
 import { dirname } from "node:path";
 import type { Platform } from "../types.js";
 import type { ExecResult, ProbeDeps } from "./collect.js";
+import { toolEnv } from "./env.js";
 import { parseMeminfoAvailable, parseVmStatAvailable, parseWslList } from "./parsers.js";
 
-/** Folders that GUI apps on macOS/Linux often lack on PATH. */
-const EXTRA_PATH = ["/opt/homebrew/bin", "/usr/local/bin", "/usr/local/cuda/bin", "/opt/rocm/bin", "/usr/sbin", "/sbin"];
-
-export function augmentedEnv(): NodeJS.ProcessEnv {
-  const sep = process.platform === "win32" ? ";" : ":";
-  const current = (process.env.PATH ?? "").split(sep);
-  const extra = EXTRA_PATH.filter((p) => !current.includes(p) && existsSync(p));
-  return { ...process.env, PATH: [...current, ...extra].join(sep), LC_ALL: "C" };
-}
 
 export function hostPlatform(): Platform {
   if (process.platform === "darwin") return "macos";
@@ -23,12 +15,18 @@ export function hostPlatform(): Platform {
   return "linux";
 }
 
-export function execHost(cmd: string, args: string[], opts: { timeoutMs?: number } = {}): Promise<ExecResult> {
+/** Runs a command with the shared tool environment (see env.ts). */
+export async function execHost(
+  cmd: string,
+  args: string[],
+  opts: { timeoutMs?: number; env?: NodeJS.ProcessEnv } = {},
+): Promise<ExecResult> {
+  const env = opts.env ?? (await toolEnv());
   return new Promise((resolve) => {
     execFile(
       cmd,
       args,
-      { timeout: opts.timeoutMs ?? 15_000, env: augmentedEnv(), maxBuffer: 16 * 1024 * 1024, encoding: "latin1" },
+      { timeout: opts.timeoutMs ?? 15_000, env, maxBuffer: 16 * 1024 * 1024, encoding: "latin1" },
       (err, stdout) => {
         const code = err ? (typeof err.code === "number" ? err.code : 127) : 0;
         resolve({ code, stdout: Buffer.from(stdout, "latin1").toString("utf8") });

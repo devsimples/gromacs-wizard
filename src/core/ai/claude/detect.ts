@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import os from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { toolEnv } from "../../probe/env.js";
 import { compareVersions } from "../../version.js";
 import type { LocalClaude } from "./runtime.js";
 
@@ -19,26 +20,7 @@ export function isSupportedVersion(version: string): boolean {
   return compareVersions(version, MIN_CLAUDE_VERSION) >= 0;
 }
 
-export function extractMarked(output: string): string | undefined {
-  return /__MDS_BEGIN__([\s\S]*?)__MDS_END__/.exec(output)?.[1];
-}
-
-/**
- * Apps opened from Finder or a desktop launcher get a minimal PATH. Ask the user's login shell
- * for the real one, so the user's `claude` (and what it needs) can be found.
- */
-export async function loginShellEnv(): Promise<NodeJS.ProcessEnv> {
-  if (process.platform === "win32") return { ...process.env };
-  const shell = process.env.SHELL ?? "/bin/zsh";
-  try {
-    const { stdout } = await run(shell, ["-ilc", 'printf "__MDS_BEGIN__%s__MDS_END__" "$PATH"'], { timeout: 10_000 });
-    const path = extractMarked(stdout);
-    if (path) return { ...process.env, PATH: path };
-  } catch {
-    // Fall back to the inherited environment.
-  }
-  return { ...process.env };
-}
+export { extractMarked } from "../../probe/env.js";
 
 export type ClaudeDetection =
   | ({ found: true; version: string } & LocalClaude)
@@ -54,7 +36,8 @@ function knownLocations(): string[] {
 
 /** Finds the user's Claude Code CLI and checks its version. Never throws. */
 export async function detectLocalClaude(): Promise<ClaudeDetection> {
-  const env = await loginShellEnv();
+  // Same environment as the machine check and the installer.
+  const env = await toolEnv();
   let path = "";
   try {
     const finder = process.platform === "win32" ? "where" : "/usr/bin/which";

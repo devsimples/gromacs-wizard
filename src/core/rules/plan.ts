@@ -76,15 +76,18 @@ function sourcePlan(
     GMX_BUILD_OWN_FFTW: "ON",
     GMX_GPU: backend ?? "OFF",
   };
-  if (f.regressionTests) opts.REGRESSIONTEST_DOWNLOAD = "ON";
+  // Every option the app controls is sent explicitly, ON or OFF. Leaving one out would let a
+  // value from an earlier attempt survive in the build folder's CMake cache.
+  const onOff = (v: boolean | undefined) => (v ? "ON" : "OFF");
+  opts.REGRESSIONTEST_DOWNLOAD = onOff(f.regressionTests);
   Object.assign(opts, gpuOptions(m, gpu));
-  if (f.mpi) opts.GMX_MPI = "ON";
-  if (f.double) opts.GMX_DOUBLE = "ON";
-  opts.GMX_USE_PLUMED = f.plumed ? "ON" : "OFF";
+  opts.GMX_MPI = onOff(f.mpi);
+  opts.GMX_DOUBLE = onOff(f.double);
+  opts.GMX_USE_PLUMED = onOff(f.plumed);
   opts.GMX_USE_COLVARS = f.colvars === false ? "none" : "internal";
-  if (f.h5md) opts.GMX_USE_HDF5 = "ON";
-  if (f.hwloc !== undefined) opts.GMX_HWLOC = f.hwloc ? "ON" : "OFF";
-  if (f.gmxapi) opts.GMX_PYTHON_PACKAGE = "ON";
+  opts.GMX_USE_HDF5 = onOff(f.h5md);
+  opts.GMX_HWLOC = onOff(f.hwloc);
+  opts.GMX_PYTHON_PACKAGE = onOff(f.gmxapi);
 
   const simd = simdOverride(m);
   if (simd) {
@@ -142,7 +145,9 @@ function sourcePlan(
     {
       id: "configure",
       label: "Configure (CMake)",
-      ...tool(["-S", sourceDir, "-B", buildDir, ...Object.entries(opts).map(([k, val]) => `-D${k}=${val}`)]),
+      // --fresh (CMake 3.24+) starts from an empty cache, so options dropped since the last
+      // attempt (for example an advanced GMX_SIMD override) do not stick.
+      ...tool(["--fresh", "-S", sourceDir, "-B", buildDir, ...Object.entries(opts).map(([k, val]) => `-D${k}=${val}`)]),
       resumable: true,
     },
     {
