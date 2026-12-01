@@ -1,18 +1,18 @@
-import { app, BrowserWindow, clipboard, dialog, ipcMain, session, shell } from "electron";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ask, type AssistantSession } from "../core/ai/assistant.js";
-import { detectLocalClaude, type ClaudeDetection } from "../core/ai/claude/detect.js";
-import { parseRstSections, type AiContext, type GuideSection } from "../core/ai/tools.js";
+import { app, BrowserWindow, clipboard, dialog, ipcMain, session, shell } from "electron";
+import { type AssistantSession, ask } from "../core/ai/assistant.js";
+import { type ClaudeDetection, detectLocalClaude } from "../core/ai/claude/detect.js";
+import { type AiContext, type GuideSection, parseRstSections } from "../core/ai/tools.js";
 import { appendLineOnce, isAllowedExternalUrl, profileFileFor } from "../core/desktop.js";
 import { execHost } from "../core/probe/host.js";
 import { canProceed } from "../core/rules/checks.js";
 import { recommendMethod } from "../core/rules/method.js";
-import { validatePatch, type PlanPatch } from "../core/rules/patch.js";
+import { type PlanPatch, validatePatch } from "../core/rules/patch.js";
 import { redact } from "../core/runner/logs.js";
 import type { RunOutcome } from "../core/runner/run-plan.js";
 import type { FeatureId, Plan, StepId } from "../core/types.js";
@@ -142,7 +142,9 @@ function registerIpc() {
     return currentPlan;
   });
 
-  ipcMain.handle("validatePatch", (_e, patch: PlanPatch) => validatePatch(patch, need(current, "The machine check").report));
+  ipcMain.handle("validatePatch", (_e, patch: PlanPatch) =>
+    validatePatch(patch, need(current, "The machine check").report),
+  );
 
   ipcMain.handle("chooseFolder", async (_e, currentPath: string) => {
     if (current?.target.kind === "wsl") return undefined; // WSL folders: edit the text field
@@ -180,11 +182,18 @@ function registerIpc() {
     }
     if (s.target.kind === "wsl") {
       const r = await execHost("wsl.exe", [
-        "-d", s.target.distro, "--exec", "sh", "-c",
+        "-d",
+        s.target.distro,
+        "--exec",
+        "sh",
+        "-c",
         'grep -qxF "$1" "$HOME/.bashrc" || printf "\\n# Added by MD Simples (GROMACS)\\n%s\\n" "$1" >> "$HOME/.bashrc"',
-        "sh", line,
+        "sh",
+        line,
       ]);
-      return r.code === 0 ? { ok: true, file: "~/.bashrc (WSL)" } : { ok: false, message: "Could not write to ~/.bashrc in WSL." };
+      return r.code === 0
+        ? { ok: true, file: "~/.bashrc (WSL)" }
+        : { ok: false, message: "Could not write to ~/.bashrc in WSL." };
     }
     const file = join(os.homedir(), profileFileFor(process.env.SHELL));
     const before = existsSync(file) ? await readFile(file, "utf8") : "";
@@ -197,9 +206,15 @@ function registerIpc() {
     const parts = [
       "## MD Simples — GROMACS installation report",
       "```json",
-      JSON.stringify({ report: s.report, checks: s.checks, plan: currentPlan?.cmakeOptions, method: currentPlan?.method }, null, 1),
+      JSON.stringify(
+        { report: s.report, checks: s.checks, plan: currentPlan?.cmakeOptions, method: currentPlan?.method },
+        null,
+        1,
+      ),
       "```",
-      ...Object.entries(logs).map(([id, l]) => `### Log: ${id}\n\`\`\`\n${(l ?? "").split("\n").slice(-60).join("\n")}\n\`\`\``),
+      ...Object.entries(logs).map(
+        ([id, l]) => `### Log: ${id}\n\`\`\`\n${(l ?? "").split("\n").slice(-60).join("\n")}\n\`\`\``,
+      ),
     ];
     const text = redact(parts.join("\n"), redactCtx());
     clipboard.writeText(text);

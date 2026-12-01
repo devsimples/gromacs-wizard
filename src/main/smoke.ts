@@ -6,10 +6,11 @@
 //   GW_UI_SMOKE_AI=1       asks the assistant one real question through the local Claude Code
 //   GW_UI_SMOKE_INSTALL=1  runs a real installation to the end (set MDS_INSTALL_ROOT and
 //                          MDS_WORK_ROOT to throwaway folders first)
-import type { BrowserWindow } from "electron";
-import { app } from "electron";
+
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import type { BrowserWindow } from "electron";
+import { app } from "electron";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -34,7 +35,9 @@ async function tour(win: BrowserWindow, outDir: string): Promise<void> {
   const saveConsole = () => writeFile(join(outDir, "console.txt"), consoleLines.join("\n"));
   const js = (code: string) => win.webContents.executeJavaScript(code);
   const click = (text: string) =>
-    js(`(() => { const b = [...document.querySelectorAll("button")].find(x => x.textContent.trim() === ${JSON.stringify(text)}); if (!b) return "missing"; b.click(); return b.disabled ? "disabled" : "ok"; })()`);
+    js(
+      `(() => { const b = [...document.querySelectorAll("button")].find(x => x.textContent.trim() === ${JSON.stringify(text)}); if (!b) return "missing"; b.click(); return b.disabled ? "disabled" : "ok"; })()`,
+    );
   const shot = async (name: string) => {
     const img = await win.webContents.capturePage();
     await writeFile(join(outDir, `${name}.png`), img.toPNG());
@@ -88,7 +91,9 @@ async function tour(win: BrowserWindow, outDir: string): Promise<void> {
   await sleep(300);
   await shot("6b-commands");
   await click("Summary");
-  report.push(`install without review: ${await js(`[...document.querySelectorAll("button")].find(x => x.textContent.trim() === "Install").disabled ? "disabled" : "enabled"`)}`);
+  report.push(
+    `install without review: ${await js(`[...document.querySelectorAll("button")].find(x => x.textContent.trim() === "Install").disabled ? "disabled" : "enabled"`)}`,
+  );
 
   // Start from "no consent yet", so the tour also covers the first-question path.
   await js(`localStorage.removeItem("mdsimples-ai-consent")`);
@@ -136,7 +141,8 @@ async function tour(win: BrowserWindow, outDir: string): Promise<void> {
     await sleep(20_000);
     await shot("9-installing");
     const t1 = Date.now();
-    while (Date.now() - t1 < 2 * 60 * 60_000 && (await js(`Boolean(document.querySelector(".run-steps"))`))) await sleep(5000);
+    while (Date.now() - t1 < 2 * 60 * 60_000 && (await js(`Boolean(document.querySelector(".run-steps"))`)))
+      await sleep(5000);
     const title = await js(`document.querySelector("h1")?.textContent ?? ""`);
     report.push(`install result screen: ${title}`);
     await sleep(500);

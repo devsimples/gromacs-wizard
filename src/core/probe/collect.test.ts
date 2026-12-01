@@ -3,7 +3,12 @@ import { collectMachineReport, type ProbeDeps } from "./collect.js";
 
 const GiB = 1024 ** 3;
 
-function fakeDeps(platform: ProbeDeps["platform"], arch: string, answers: Record<string, string>, failing: string[] = []): ProbeDeps {
+function fakeDeps(
+  platform: ProbeDeps["platform"],
+  arch: string,
+  answers: Record<string, string>,
+  failing: string[] = [],
+): ProbeDeps {
   return {
     platform,
     arch,
@@ -23,7 +28,10 @@ function fakeDeps(platform: ProbeDeps["platform"], arch: string, answers: Record
 }
 
 const cpuinfo = [0, 1, 2, 3]
-  .map((i) => `processor\t: ${i}\nvendor_id\t: GenuineIntel\nmodel name\t: Intel(R) Core(TM) i9-12900K\nphysical id\t: 0\ncore id\t\t: ${i % 2}\nflags\t\t: sse2 avx avx2 fma\n`)
+  .map(
+    (i) =>
+      `processor\t: ${i}\nvendor_id\t: GenuineIntel\nmodel name\t: Intel(R) Core(TM) i9-12900K\nphysical id\t: 0\ncore id\t\t: ${i % 2}\nflags\t\t: sse2 avx avx2 fma\n`,
+  )
   .join("\n");
 
 describe("collectMachineReport (Linux with NVIDIA)", () => {
@@ -32,7 +40,8 @@ describe("collectMachineReport (Linux with NVIDIA)", () => {
       "cat /proc/cpuinfo": cpuinfo,
       "cat /proc/meminfo": "MemTotal: 65536000 kB\nMemAvailable:   40960000 kB\n",
       "cat /etc/os-release": 'PRETTY_NAME="Ubuntu 24.04.1 LTS"\n',
-      "nvidia-smi --query-gpu=name,memory.total,driver_version,compute_cap --format=csv,noheader,nounits": "NVIDIA GeForce RTX 4090, 24564, 560.35.03, 8.9\n",
+      "nvidia-smi --query-gpu=name,memory.total,driver_version,compute_cap --format=csv,noheader,nounits":
+        "NVIDIA GeForce RTX 4090, 24564, 560.35.03, 8.9\n",
       "gcc --version": "gcc (Ubuntu 13.2.0-23ubuntu4) 13.2.0\n",
       "cmake --version": "cmake version 3.28.3\n",
       "nvcc --version": "Cuda compilation tools, release 12.6, V12.6.68\n",
@@ -67,8 +76,11 @@ describe("collectMachineReport (macOS Apple Silicon)", () => {
         "sysctl -n hw.physicalcpu": "10\n",
         "sysctl -n hw.logicalcpu": "10\n",
         "sw_vers -productVersion": "26.1\n",
-        vm_stat: "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free: 1000.\nPages inactive: 3000.\nPages speculative: 0.\n",
-        "system_profiler -json SPDisplaysDataType": JSON.stringify({ SPDisplaysDataType: [{ sppci_model: "Apple M2 Pro" }] }),
+        vm_stat:
+          "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free: 1000.\nPages inactive: 3000.\nPages speculative: 0.\n",
+        "system_profiler -json SPDisplaysDataType": JSON.stringify({
+          SPDisplaysDataType: [{ sppci_model: "Apple M2 Pro" }],
+        }),
         "gcc --version": "Apple clang version 17.0.0 (clang-1700.0.13.5)\n",
         "clang --version": "Apple clang version 17.0.0 (clang-1700.0.13.5)\n",
         "pmset -g batt": "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=1)\t71%; discharging\n",

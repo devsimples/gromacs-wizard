@@ -2,7 +2,7 @@
 import type { Proposal } from "../core/ai/tools.js";
 import type { MethodRecommendation } from "../core/rules/method.js";
 import type { PatchValidation, PlanPatch } from "../core/rules/patch.js";
-import type { RunOutcome, RunnerEvent } from "../core/runner/run-plan.js";
+import type { RunnerEvent, RunOutcome } from "../core/runner/run-plan.js";
 import type {
   CheckItem,
   FeatureAvailability,

@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
 import fc from "fast-check";
-import { compareVersions, atLeast } from "./version.js";
+import { describe, expect, it } from "vitest";
+import { atLeast, compareVersions } from "./version.js";
 
 describe("compareVersions", () => {
   it("orders numeric components numerically, not lexically", () => {
@@ -13,9 +13,7 @@ describe("compareVersions", () => {
 
   it("is antisymmetric for any versions", () => {
     const ver = fc.array(fc.nat(999), { minLength: 1, maxLength: 4 }).map((a) => a.join("."));
-    fc.assert(
-      fc.property(ver, ver, (a, b) => compareVersions(a, b) === -compareVersions(b, a)),
-    );
+    fc.assert(fc.property(ver, ver, (a, b) => compareVersions(a, b) === -compareVersions(b, a)));
   });
 });
 

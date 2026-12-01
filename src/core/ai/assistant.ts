@@ -1,15 +1,15 @@
 // The assistant talks to the Claude Code CLI already installed and logged in on the user's
 // machine (ADR 0003). No API key is asked for or stored. The session is isolated (ADR 0004):
 // Claude gets the context in the prompt and can only answer through a structured output.
-import { runClaudeTurn, type LocalClaude } from "./claude/runtime.js";
+import { type LocalClaude, runClaudeTurn } from "./claude/runtime.js";
 import {
+  type AiContext,
   contextGuide,
   contextLog,
   contextMachineReport,
   contextPlan,
-  validateProposal,
-  type AiContext,
   type Proposal,
+  validateProposal,
 } from "./tools.js";
 
 export const SYSTEM_PROMPT = `You are the assistant inside MD Simples, a visual installer for GROMACS made by DevSimples.
@@ -23,7 +23,18 @@ Rules:
 - If you do not know, say so and suggest the official forum (gromacs.bioexcel.eu) with the report the installer can copy.
 - Do not invent versions, CMake options or requirements.`;
 
-const FEATURE_IDS = ["gpu", "mpi", "double", "plumed", "colvars", "h5md", "nnpot", "hwloc", "regressionTests", "gmxapi"];
+const FEATURE_IDS = [
+  "gpu",
+  "mpi",
+  "double",
+  "plumed",
+  "colvars",
+  "h5md",
+  "nnpot",
+  "hwloc",
+  "regressionTests",
+  "gmxapi",
+];
 
 /** Structured output Claude must return. */
 export const ANSWER_SCHEMA = {
@@ -48,7 +59,8 @@ export const ANSWER_SCHEMA = {
             },
             overrides: {
               type: "object",
-              description: "Allowed CMake options only, e.g. GMX_SIMD or CMAKE_CUDA_ARCHITECTURES. GPU, MPI and double precision are features: change them under features, never here.",
+              description:
+                "Allowed CMake options only, e.g. GMX_SIMD or CMAKE_CUDA_ARCHITECTURES. GPU, MPI and double precision are features: change them under features, never here.",
               additionalProperties: { type: "string" },
             },
             jobs: { type: "integer", minimum: 1 },
@@ -117,7 +129,8 @@ export function buildTurnPrompt(ctx: AiContext, question: string, screen: string
     `<machine_report>\n${contextMachineReport(ctx)}\n</machine_report>`,
     `<plan>\n${contextPlan(ctx)}\n</plan>`,
   ];
-  if (ctx.failedStep) parts.push(`<failed_step id="${ctx.failedStep}">\n${contextLog(ctx, ctx.failedStep)}\n</failed_step>`);
+  if (ctx.failedStep)
+    parts.push(`<failed_step id="${ctx.failedStep}">\n${contextLog(ctx, ctx.failedStep)}\n</failed_step>`);
   const guideQuery = [question, ...ctx.checks.filter((c) => c.level !== "green").map((c) => c.title)].join(" ");
   parts.push(`<install_guide_excerpts>\n${contextGuide(ctx, guideQuery)}\n</install_guide_excerpts>`);
   parts.push(`Question:\n${question}`);

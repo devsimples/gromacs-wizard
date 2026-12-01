@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
 import fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { GiB, machine } from "../testing.js";
 import { buildJobs, ramPerJob } from "./jobs.js";
-import { machine, GiB } from "../testing.js";
 
 describe("buildJobs", () => {
   it("never exceeds physical cores or available RAM, and is never below 1", () => {

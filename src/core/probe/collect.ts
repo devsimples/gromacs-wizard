@@ -50,10 +50,7 @@ export const NVIDIA_QUERY = [
   "--format=csv,noheader,nounits",
 ];
 
-export async function collectMachineReport(
-  deps: ProbeDeps,
-  opts: { installRoot: string },
-): Promise<MachineReport> {
+export async function collectMachineReport(deps: ProbeDeps, opts: { installRoot: string }): Promise<MachineReport> {
   const run = async (cmd: string, ...args: string[]) => {
     try {
       const r = await deps.exec(cmd, args, { timeoutMs: 15_000 });
@@ -173,23 +170,22 @@ async function detectToolchain(run: Run, deps: ProbeDeps): Promise<MachineReport
   const gcc = gccOut ? parseCompilerVersion(gccOut) : undefined;
   const clang = clangOut ? parseCompilerVersion(clangOut) : undefined;
 
-  const [cmake, make, ninja, git, curl, tar, perl, python, nvcc, hipcc, icpx, mpicc, hdf5, hwloc] =
-    await Promise.all([
-      tool("cmake", parseCmakeVersion),
-      tool("make"),
-      tool("ninja"),
-      tool("git"),
-      tool("curl"),
-      tool("tar"),
-      tool("perl"),
-      tool("python3"),
-      tool("nvcc", parseNvccVersion),
-      tool("hipcc", parseHipccVersion),
-      tool("icpx", parseIcpxVersion),
-      tool("mpicc"),
-      run("pkg-config", "--modversion", "hdf5").then((o) => (o ? { version: o.trim() } : undefined)),
-      run("pkg-config", "--modversion", "hwloc").then((o) => (o ? { version: o.trim() } : undefined)),
-    ]);
+  const [cmake, make, ninja, git, curl, tar, perl, python, nvcc, hipcc, icpx, mpicc, hdf5, hwloc] = await Promise.all([
+    tool("cmake", parseCmakeVersion),
+    tool("make"),
+    tool("ninja"),
+    tool("git"),
+    tool("curl"),
+    tool("tar"),
+    tool("perl"),
+    tool("python3"),
+    tool("nvcc", parseNvccVersion),
+    tool("hipcc", parseHipccVersion),
+    tool("icpx", parseIcpxVersion),
+    tool("mpicc"),
+    run("pkg-config", "--modversion", "hdf5").then((o) => (o ? { version: o.trim() } : undefined)),
+    run("pkg-config", "--modversion", "hwloc").then((o) => (o ? { version: o.trim() } : undefined)),
+  ]);
 
   const t: MachineReport["toolchain"] = { openmp: await hasOpenMP(run, deps) };
   if (gcc?.kind === "gcc") t.gcc = { version: gcc.version };

@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { buildClaudeArgs, type ClaudeSessionSpec } from "./args.js";
-import { JsonLineSplitter, encodeUserMessage, readResult, type ClaudeResult } from "./stream.js";
+import { type ClaudeResult, encodeUserMessage, JsonLineSplitter, readResult } from "./stream.js";
 
 export interface LocalClaude {
   /** Absolute path of the user's `claude` executable. */

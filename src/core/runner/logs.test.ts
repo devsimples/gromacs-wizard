@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
 import fc from "fast-check";
+import { describe, expect, it } from "vitest";
 import { firstErrorExcerpt, redact } from "./logs.js";
 
 describe("redact", () => {
@@ -34,7 +34,8 @@ describe("firstErrorExcerpt", () => {
   });
 
   it("recognizes a fatal CMake error", () => {
-    const log = "-- Detecting CXX compiler ABI info\nCMake Error at cmake/gmxManageOpenMP.cmake:56 (message):\n  OpenMP support requested\n-- Configuring incomplete";
+    const log =
+      "-- Detecting CXX compiler ABI info\nCMake Error at cmake/gmxManageOpenMP.cmake:56 (message):\n  OpenMP support requested\n-- Configuring incomplete";
     expect(firstErrorExcerpt(log, 1)).toContain("CMake Error at cmake/gmxManageOpenMP.cmake:56");
   });
 

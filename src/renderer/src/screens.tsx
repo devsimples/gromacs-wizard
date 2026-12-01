@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { FEATURE_LABELS } from "../../core/rules/features";
 import { commandLine } from "../../core/format";
+import { FEATURE_LABELS } from "../../core/rules/features";
 import type { CheckItem, FeatureId, InstallMethod } from "../../core/types";
-import type { Update, WizardState } from "./App";
 import { ClaudeStatus } from "./AiPanel";
+import type { Update, WizardState } from "./App";
 
 export interface StepState {
   status: "running" | "done" | "skipped" | "failed";
@@ -56,7 +56,11 @@ export function WelcomeScreen({ state, update }: ScreenProps) {
             </small>
           </span>
         </label>
-        {state.aiEnabled && <div className="key-settings"><ClaudeStatus /></div>}
+        {state.aiEnabled && (
+          <div className="key-settings">
+            <ClaudeStatus />
+          </div>
+        )}
       </div>
     </section>
   );
@@ -67,19 +71,48 @@ export function LicenseScreen({ state, update }: ScreenProps) {
   return (
     <section>
       <h1>Licenses</h1>
-      <p className="lead">The installer downloads the software from the official sites onto your machine. It does not redistribute GROMACS.</p>
+      <p className="lead">
+        The installer downloads the software from the official sites onto your machine. It does not redistribute
+        GROMACS.
+      </p>
       <table className="licenses">
         <tbody>
-          <tr><td>GROMACS</td><td>GNU LGPL 2.1</td><td>Downloaded from ftp.gromacs.org</td></tr>
-          <tr><td>FFTW</td><td>GNU GPL 2</td><td>Built automatically together with GROMACS (when building from source)</td></tr>
-          <tr><td>Private environment tools</td><td>Various (conda-forge)</td><td>CMake, compilers and OpenMP, when needed</td></tr>
-          <tr><td>CUDA, ROCm, oneAPI</td><td>Vendor licenses</td><td>Only if you already have them installed and use the GPU</td></tr>
-          <tr><td>This installer</td><td>Apache 2.0</td><td>Open source</td></tr>
+          <tr>
+            <td>GROMACS</td>
+            <td>GNU LGPL 2.1</td>
+            <td>Downloaded from ftp.gromacs.org</td>
+          </tr>
+          <tr>
+            <td>FFTW</td>
+            <td>GNU GPL 2</td>
+            <td>Built automatically together with GROMACS (when building from source)</td>
+          </tr>
+          <tr>
+            <td>Private environment tools</td>
+            <td>Various (conda-forge)</td>
+            <td>CMake, compilers and OpenMP, when needed</td>
+          </tr>
+          <tr>
+            <td>CUDA, ROCm, oneAPI</td>
+            <td>Vendor licenses</td>
+            <td>Only if you already have them installed and use the GPU</td>
+          </tr>
+          <tr>
+            <td>This installer</td>
+            <td>Apache 2.0</td>
+            <td>Open source</td>
+          </tr>
         </tbody>
       </table>
-      <p className="muted">If you use GROMACS in research, cite the version you used (see the GROMACS CITATION.cff file).</p>
+      <p className="muted">
+        If you use GROMACS in research, cite the version you used (see the GROMACS CITATION.cff file).
+      </p>
       <label className="check">
-        <input type="checkbox" checked={state.licenseAccepted} onChange={(e) => update({ licenseAccepted: e.target.checked })} />
+        <input
+          type="checkbox"
+          checked={state.licenseAccepted}
+          onChange={(e) => update({ licenseAccepted: e.target.checked })}
+        />
         I have read and accept the licenses above.
       </label>
     </section>
@@ -97,7 +130,10 @@ export function CheckScreen({ state, askAi, aiEnabled, onRecheck }: ScreenProps 
     <section>
       <h1>Machine check</h1>
       <div className="facts">
-        <Fact label="System" value={`${r.os.distro ?? r.os.platform} · ${r.os.arch}${s.target.kind === "wsl" ? ` (WSL: ${s.target.distro})` : ""}`} />
+        <Fact
+          label="System"
+          value={`${r.os.distro ?? r.os.platform} · ${r.os.arch}${s.target.kind === "wsl" ? ` (WSL: ${s.target.distro})` : ""}`}
+        />
         <Fact label="Processor" value={`${r.cpu.model} · ${r.cpu.physicalCores} cores`} />
         <Fact label="Memory" value={`${gb(r.memory.freeBytes)} available of ${gb(r.memory.totalBytes)}`} />
         <Fact label="GPU" value={r.gpus.map((g) => g.model).join(", ") || "none"} />
@@ -112,13 +148,19 @@ export function CheckScreen({ state, askAi, aiEnabled, onRecheck }: ScreenProps 
               {c.fix && <p className="fix">→ {c.fix}</p>}
             </div>
             {c.level !== "green" && (
-              <Why aiEnabled={aiEnabled} askAi={askAi} question={`Explain the "${c.title}" check item and what I should do.`} />
+              <Why
+                aiEnabled={aiEnabled}
+                askAi={askAi}
+                question={`Explain the "${c.title}" check item and what I should do.`}
+              />
             )}
           </li>
         ))}
       </ul>
       <div className="row">
-        <button type="button" className="secondary" onClick={onRecheck}>Check again</button>
+        <button type="button" className="secondary" onClick={onRecheck}>
+          Check again
+        </button>
         {!s.canProceed && <span className="blocking">Fix the items marked ✖ to continue.</span>}
       </div>
     </section>
@@ -164,8 +206,14 @@ export function FeaturesScreen({ state, update, askAi, aiEnabled }: ScreenProps)
 
 // 5 ─ Method and version
 const METHOD_TEXT: Record<InstallMethod, { title: string; text: string }> = {
-  source: { title: "Build from source", text: "Optimized for your processor and GPU, with every feature. Takes longer." },
-  conda: { title: "Ready-made package (conda-forge)", text: "Fast, no compiling. May not use all of your hardware or have every feature." },
+  source: {
+    title: "Build from source",
+    text: "Optimized for your processor and GPU, with every feature. Takes longer.",
+  },
+  conda: {
+    title: "Ready-made package (conda-forge)",
+    text: "Fast, no compiling. May not use all of your hardware or have every feature.",
+  },
   brew: { title: "Ready-made package (Homebrew)", text: "Fast on a Mac. CPU only, the version Homebrew publishes." },
 };
 
@@ -209,7 +257,11 @@ export function MethodScreen({ state, update }: ScreenProps) {
       <div className="form">
         <label>
           GROMACS version
-          <select value={state.version} onChange={(e) => update({ version: e.target.value })} disabled={state.method !== "source"}>
+          <select
+            value={state.version}
+            onChange={(e) => update({ version: e.target.value })}
+            disabled={state.method !== "source"}
+          >
             {(state.versions.length ? state.versions : [state.version]).map((v) => (
               <option key={v}>{v}</option>
             ))}
@@ -220,7 +272,11 @@ export function MethodScreen({ state, update }: ScreenProps) {
           Installation folder
           <div className="row">
             <input value={state.installRoot} onChange={(e) => update({ installRoot: e.target.value })} />
-            {s.target.kind === "host" && <button type="button" className="secondary" onClick={() => void choose()}>Choose…</button>}
+            {s.target.kind === "host" && (
+              <button type="button" className="secondary" onClick={() => void choose()}>
+                Choose…
+              </button>
+            )}
           </div>
         </label>
       </div>
@@ -251,7 +307,9 @@ function Advanced({ state, update }: Pick<ScreenProps, "state" | "update">) {
             }
           >
             {simd.map((v) => (
-              <option key={v} value={v}>{v || "Automatic (recommended)"}</option>
+              <option key={v} value={v}>
+                {v || "Automatic (recommended)"}
+              </option>
             ))}
           </select>
         </label>
@@ -263,7 +321,9 @@ function Advanced({ state, update }: Pick<ScreenProps, "state" | "update">) {
             max={max}
             placeholder="Automatic (from available memory)"
             value={state.jobs ?? ""}
-            onChange={(e) => update({ jobs: e.target.value ? Math.min(max, Math.max(1, Number(e.target.value))) : undefined })}
+            onChange={(e) =>
+              update({ jobs: e.target.value ? Math.min(max, Math.max(1, Number(e.target.value))) : undefined })
+            }
           />
         </label>
       </div>
@@ -281,10 +341,18 @@ export function SummaryScreen({ state, update, askAi, aiEnabled }: ScreenProps) 
     <section>
       <h1>Plan summary</h1>
       <div className="tabs">
-        <button type="button" className={tab === "summary" ? "active" : ""} onClick={() => setTab("summary")}>Summary</button>
-        <button type="button" className={tab === "commands" ? "active" : ""} onClick={() => setTab("commands")}>Commands</button>
+        <button type="button" className={tab === "summary" ? "active" : ""} onClick={() => setTab("summary")}>
+          Summary
+        </button>
+        <button type="button" className={tab === "commands" ? "active" : ""} onClick={() => setTab("commands")}>
+          Commands
+        </button>
         {aiEnabled && (
-          <button type="button" className="why" onClick={() => askAi("Review this plan for my machine. Is there anything you would change?")}>
+          <button
+            type="button"
+            className="why"
+            onClick={() => askAi("Review this plan for my machine. Is there anything you would change?")}
+          >
             Ask the AI about this plan
           </button>
         )}
@@ -292,30 +360,44 @@ export function SummaryScreen({ state, update, askAi, aiEnabled }: ScreenProps) 
       {tab === "summary" ? (
         <div>
           <ul className="plain">
-            <li><strong>GROMACS {p.version}</strong>, {METHOD_TEXT[p.method].title.toLowerCase()}.</li>
+            <li>
+              <strong>GROMACS {p.version}</strong>, {METHOD_TEXT[p.method].title.toLowerCase()}.
+            </li>
             <li>
               Variant: <code>{p.variant}</code>
               {p.gpuBackend ? ` (GPU via ${p.gpuBackend})` : " (CPU only)"}; executable <code>{p.binary}</code>.
             </li>
-            {p.method !== "brew" && <li>Installs into <code>{p.installPrefix}</code>.</li>}
+            {p.method !== "brew" && (
+              <li>
+                Installs into <code>{p.installPrefix}</code>.
+              </li>
+            )}
             {p.method === "source" && <li>{p.jobs} parallel build job(s), at low priority.</li>}
             {p.envDir && <li>Compiler and tools in a private environment, without touching your system.</li>}
             {p.steps.some((s) => s.id === "test") && <li>Official regression tests at the end.</li>}
           </ul>
           {p.warnings.length > 0 && (
             <div className="warnings">
-              {p.warnings.map((w) => <p key={w}>! {w}</p>)}
+              {p.warnings.map((w) => (
+                <p key={w}>! {w}</p>
+              ))}
             </div>
           )}
           <ol className="plan-steps">
-            {p.steps.map((s) => <li key={s.id}>{s.label}</li>)}
+            {p.steps.map((s) => (
+              <li key={s.id}>{s.label}</li>
+            ))}
           </ol>
         </div>
       ) : (
         <pre className="commands">{p.steps.map(commandLine).join("\n\n")}</pre>
       )}
       <label className="check">
-        <input type="checkbox" checked={state.planReviewed} onChange={(e) => update({ planReviewed: e.target.checked })} />
+        <input
+          type="checkbox"
+          checked={state.planReviewed}
+          onChange={(e) => update({ planReviewed: e.target.checked })}
+        />
         I have reviewed the plan and want to install.
       </label>
     </section>
@@ -336,37 +418,75 @@ export function InstallScreen({ state }: ScreenProps) {
   return (
     <section>
       <h1>Installing</h1>
-      <div className="progress"><div style={{ width: `${(doneCount / p.steps.length) * 100}%` }} /></div>
-      {state.paused && <div className="banner">⏸ Memory is almost full: the build is paused and resumes by itself when memory frees up.</div>}
-      {state.warnings.map((w) => <div key={w} className="banner">! {w}</div>)}
+      <div className="progress">
+        <div style={{ width: `${(doneCount / p.steps.length) * 100}%` }} />
+      </div>
+      {state.paused && (
+        <div className="banner">
+          ⏸ Memory is almost full: the build is paused and resumes by itself when memory frees up.
+        </div>
+      )}
+      {state.warnings.map((w) => (
+        <div key={w} className="banner">
+          ! {w}
+        </div>
+      ))}
       <ul className="run-steps">
         {p.steps.map((s) => {
           const st = state.steps[s.id];
           const failed =
-            !state.installing && state.outcome && !state.outcome.ok && "failedStep" in state.outcome && state.outcome.failedStep === s.id;
+            !state.installing &&
+            state.outcome &&
+            !state.outcome.ok &&
+            "failedStep" in state.outcome &&
+            state.outcome.failedStep === s.id;
           return (
             <li key={s.id} className={failed ? "failed" : (st?.status ?? "pending")}>
               <span className="icon">
-                {failed ? "✖" : st?.status === "done" || st?.status === "skipped" ? "✔" : st?.status === "running" ? "●" : "○"}
+                {failed
+                  ? "✖"
+                  : st?.status === "done" || st?.status === "skipped"
+                    ? "✔"
+                    : st?.status === "running"
+                      ? "●"
+                      : "○"}
               </span>
               {s.label}
-              {st?.status === "running" && st.progress > 0 && st.progress < 1 && <span className="pct">{Math.round(st.progress * 100)}%</span>}
+              {st?.status === "running" && st.progress > 0 && st.progress < 1 && (
+                <span className="pct">{Math.round(st.progress * 100)}%</span>
+              )}
               {st?.status === "skipped" && <span className="pct">already done</span>}
             </li>
           );
         })}
       </ul>
       <div className="row">
-        {state.installing && <button type="button" className="secondary" onClick={() => void window.api.cancelInstall()}>Cancel</button>}
-        <button type="button" className="link" onClick={() => setShowLog((v) => !v)}>{showLog ? "Hide log" : "Show log"}</button>
+        {state.installing && (
+          <button type="button" className="secondary" onClick={() => void window.api.cancelInstall()}>
+            Cancel
+          </button>
+        )}
+        <button type="button" className="link" onClick={() => setShowLog((v) => !v)}>
+          {showLog ? "Hide log" : "Show log"}
+        </button>
       </div>
-      {showLog && <pre ref={logRef} className="log">{state.log.slice(-400).join("\n")}</pre>}
+      {showLog && (
+        <pre ref={logRef} className="log">
+          {state.log.slice(-400).join("\n")}
+        </pre>
+      )}
     </section>
   );
 }
 
 // 8 ─ Tests / result
-export function TestsScreen({ state, askAi, aiEnabled, onRetry, onEdit }: ScreenProps & { onRetry: () => void; onEdit: () => void }) {
+export function TestsScreen({
+  state,
+  askAi,
+  aiEnabled,
+  onRetry,
+  onEdit,
+}: ScreenProps & { onRetry: () => void; onEdit: () => void }) {
   const o = state.outcome;
   const [copied, setCopied] = useState(false);
   if (!o) return <Loading text="Waiting for the installation to finish…" />;
@@ -377,8 +497,14 @@ export function TestsScreen({ state, askAi, aiEnabled, onRetry, onEdit }: Screen
       <section>
         <h1>All good</h1>
         <div className="success">
-          <p>✔ {tested ? "The official regression tests passed." : "Installation finished (without regression tests)."}</p>
-          {version && <p>✔ <code>{version.trim()}</code></p>}
+          <p>
+            ✔ {tested ? "The official regression tests passed." : "Installation finished (without regression tests)."}
+          </p>
+          {version && (
+            <p>
+              ✔ <code>{version.trim()}</code>
+            </p>
+          )}
         </div>
       </section>
     );
@@ -388,7 +514,11 @@ export function TestsScreen({ state, askAi, aiEnabled, onRetry, onEdit }: Screen
       <section>
         <h1>Installation cancelled</h1>
         <p className="lead">Finished steps are kept. When you try again, the installer continues where it stopped.</p>
-        <div className="row"><button type="button" className="primary" onClick={onRetry}>Continue the installation</button></div>
+        <div className="row">
+          <button type="button" className="primary" onClick={onRetry}>
+            Continue the installation
+          </button>
+        </div>
       </section>
     );
   }
@@ -406,20 +536,33 @@ export function TestsScreen({ state, askAi, aiEnabled, onRetry, onEdit }: Screen
       <p className="muted">Full log: {o.logFile}</p>
       <div className="row">
         {aiEnabled && (
-          <button type="button"
+          <button
+            type="button"
             className="primary"
-            onClick={() => askAi(`The installation failed at step "${o.failedStep}". Diagnose the cause from the log and suggest a fix.`)}
+            onClick={() =>
+              askAi(
+                `The installation failed at step "${o.failedStep}". Diagnose the cause from the log and suggest a fix.`,
+              )
+            }
           >
             Diagnose with AI
           </button>
         )}
-        <button type="button" className="secondary" onClick={() => void copy()}>{copied ? "Report copied" : "Copy report for the forum"}</button>
-        <button type="button" className="secondary" onClick={onEdit}>Change the plan</button>
-        <button type="button" className="secondary" onClick={onRetry}>Try again</button>
+        <button type="button" className="secondary" onClick={() => void copy()}>
+          {copied ? "Report copied" : "Copy report for the forum"}
+        </button>
+        <button type="button" className="secondary" onClick={onEdit}>
+          Change the plan
+        </button>
+        <button type="button" className="secondary" onClick={onRetry}>
+          Try again
+        </button>
       </div>
       <p className="muted">
         The report does not include your user name, computer name or personal paths. Official forum:{" "}
-        <a href="https://gromacs.bioexcel.eu/c/gromacs-user-forum/5" target="_blank" rel="noreferrer">gromacs.bioexcel.eu</a>
+        <a href="https://gromacs.bioexcel.eu/c/gromacs-user-forum/5" target="_blank" rel="noreferrer">
+          gromacs.bioexcel.eu
+        </a>
       </p>
     </section>
   );
@@ -434,16 +577,28 @@ export function DoneScreen({ state }: ScreenProps) {
     const r = await window.api.addToShellProfile();
     setMsg(r.ok ? `Added to ${r.file}. Open a new terminal.` : r.message);
   };
-  const profile = JSON.stringify({ version: p.version, method: p.method, features: state.features, overrides: state.overrides }, null, 2);
+  const profile = JSON.stringify(
+    { version: p.version, method: p.method, features: state.features, overrides: state.overrides },
+    null,
+    2,
+  );
   return (
     <section>
       <h1>GROMACS is ready</h1>
       <p className="lead">To use it in a new terminal:</p>
-      <pre className="commands">{p.activation}{"\n"}{p.binary} --version</pre>
+      <pre className="commands">
+        {p.activation}
+        {"\n"}
+        {p.binary} --version
+      </pre>
       <div className="row">
-        <button type="button" className="secondary" onClick={() => void navigator.clipboard.writeText(p.activation)}>Copy</button>
+        <button type="button" className="secondary" onClick={() => void navigator.clipboard.writeText(p.activation)}>
+          Copy
+        </button>
         {(p.activation.startsWith("source") || p.activation.startsWith("export")) && (
-          <button type="button" className="secondary" onClick={() => void add()}>Activate automatically in every terminal</button>
+          <button type="button" className="secondary" onClick={() => void add()}>
+            Activate automatically in every terminal
+          </button>
         )}
       </div>
       {msg && <p className="muted">{msg}</p>}
@@ -451,14 +606,18 @@ export function DoneScreen({ state }: ScreenProps) {
       <ul className="plain">
         <li>
           Official getting-started guide:{" "}
-          <a href="https://manual.gromacs.org/current/user-guide/getting-started.html" target="_blank" rel="noreferrer">manual.gromacs.org</a>
+          <a href="https://manual.gromacs.org/current/user-guide/getting-started.html" target="_blank" rel="noreferrer">
+            manual.gromacs.org
+          </a>
         </li>
         <li>To install the same way on other machines, copy the profile below.</li>
       </ul>
       <details className="advanced">
         <summary>Installation profile (JSON)</summary>
         <pre className="commands">{profile}</pre>
-        <button type="button" className="secondary" onClick={() => void navigator.clipboard.writeText(profile)}>Copy profile</button>
+        <button type="button" className="secondary" onClick={() => void navigator.clipboard.writeText(profile)}>
+          Copy profile
+        </button>
       </details>
     </section>
   );
@@ -487,7 +646,11 @@ function ErrorBox({ title, message, action }: { title: string; message: string; 
     <div className="error-box">
       <strong>{title}</strong>
       <p>{message}</p>
-      {action && <button type="button" className="secondary" onClick={action}>Try again</button>}
+      {action && (
+        <button type="button" className="secondary" onClick={action}>
+          Try again
+        </button>
+      )}
     </div>
   );
 }

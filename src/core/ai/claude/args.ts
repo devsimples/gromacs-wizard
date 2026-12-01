@@ -26,13 +26,18 @@ export function buildClaudeArgs(spec: ClaudeSessionSpec): string[] {
     args.push("--resume", spec.sessionId);
   }
   args.push(
-    "--tools", "",
+    "--tools",
+    "",
     "--strict-mcp-config",
-    "--settings", JSON.stringify({ disableAllHooks: true }),
+    "--settings",
+    JSON.stringify({ disableAllHooks: true }),
     "--disable-slash-commands",
-    "--permission-prompts", "none",
-    "--json-schema", JSON.stringify(spec.jsonSchema),
-    "--max-turns", String(spec.maxTurns ?? 4),
+    "--permission-prompts",
+    "none",
+    "--json-schema",
+    JSON.stringify(spec.jsonSchema),
+    "--max-turns",
+    String(spec.maxTurns ?? 4),
   );
   if (spec.appendSystemPrompt) args.push("--append-system-prompt", spec.appendSystemPrompt);
   return args;

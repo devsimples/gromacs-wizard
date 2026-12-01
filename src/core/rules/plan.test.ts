@@ -1,9 +1,9 @@
-import { describe, expect, it } from "vitest";
 import fc from "fast-check";
-import { decide } from "./plan.js";
+import { describe, expect, it } from "vitest";
 import { requirementsFor } from "../requirements.js";
 import { machine } from "../testing.js";
 import type { Choices, MachineReport } from "../types.js";
+import { decide } from "./plan.js";
 
 const req = requirementsFor("2026.4");
 const paths = { workRoot: "/home/ana/.mdsimples", installRoot: "/home/ana/gromacs" };
@@ -28,7 +28,14 @@ describe("decide (build from source)", () => {
       GMX_GPU: "OFF",
     });
     expect(p.steps.map((s) => s.id)).toEqual([
-      "download", "verify", "extract", "configure", "build", "test", "install", "smoke",
+      "download",
+      "verify",
+      "extract",
+      "configure",
+      "build",
+      "test",
+      "install",
+      "smoke",
     ]);
   });
 
@@ -91,9 +98,7 @@ describe("decide (build from source)", () => {
   });
 
   it("checks the published md5 of the 2026.4 tarball", () => {
-    expect(plan(machine()).steps.find((s) => s.id === "verify")?.md5).toBe(
-      "fbe7d5071dee17e3f448502b1fd30d55",
-    );
+    expect(plan(machine()).steps.find((s) => s.id === "verify")?.md5).toBe("fbe7d5071dee17e3f448502b1fd30d55");
   });
 
   it("applies advanced overrides last", () => {
@@ -123,9 +128,7 @@ describe("decide (build from source)", () => {
     fc.assert(
       fc.property(feature, fc.constantFrom(machine(), rtx), (features, m) => {
         const p = plan(m, { features });
-        const argsOk = p.steps.every((s) =>
-          (s.args ?? []).every((a) => typeof a === "string" && a.length > 0),
-        );
+        const argsOk = p.steps.every((s) => (s.args ?? []).every((a) => typeof a === "string" && a.length > 0));
         const keysOk = Object.keys(p.cmakeOptions).every((k) => VALID_CMAKE_NAME.test(k));
         return argsOk && keysOk;
       }),
@@ -138,9 +141,7 @@ describe("decide (binaries)", () => {
     const m = machine({ gpus: [{ vendor: "nvidia", model: "RTX 3080", computeCapability: "8.6" }] });
     const p = plan(m, { method: "conda", features: { gpu: true } });
     expect(p.steps.map((s) => s.id)).toEqual(["bootstrap", "install", "smoke"]);
-    expect(p.steps.find((s) => s.id === "install")?.args).toEqual(
-      expect.arrayContaining(["gromacs=*=nompi_cuda*"]),
-    );
+    expect(p.steps.find((s) => s.id === "install")?.args).toEqual(expect.arrayContaining(["gromacs=*=nompi_cuda*"]));
   });
 
   it("Homebrew: installs with brew and uses gmx from PATH", () => {
@@ -160,7 +161,15 @@ describe("decide (binaries)", () => {
 
   it("always sends app-controlled options explicitly, so turning a feature off on a retry takes effect", () => {
     const p = plan(machine(), {
-      features: { mpi: false, double: false, h5md: false, hwloc: false, gmxapi: false, plumed: false, regressionTests: false },
+      features: {
+        mpi: false,
+        double: false,
+        h5md: false,
+        hwloc: false,
+        gmxapi: false,
+        plumed: false,
+        regressionTests: false,
+      },
     });
     expect(p.cmakeOptions).toMatchObject({
       GMX_MPI: "OFF",
@@ -184,4 +193,3 @@ describe("decide (binaries)", () => {
     expect(p.binary).toBe("gmx");
   });
 });
-

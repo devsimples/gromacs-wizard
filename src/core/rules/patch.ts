@@ -46,7 +46,16 @@ const FEATURE_OWNED: Record<string, string> = {
 };
 
 const FEATURES: FeatureId[] = [
-  "gpu", "mpi", "double", "plumed", "colvars", "h5md", "nnpot", "hwloc", "regressionTests", "gmxapi",
+  "gpu",
+  "mpi",
+  "double",
+  "plumed",
+  "colvars",
+  "h5md",
+  "nnpot",
+  "hwloc",
+  "regressionTests",
+  "gmxapi",
 ];
 const METHODS: InstallMethod[] = ["source", "conda", "brew"];
 

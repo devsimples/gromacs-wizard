@@ -4,8 +4,13 @@ import { condaPlatform, parseMd5FromDownloadPage, parseReleaseTags, sourceTarbal
 describe("parseReleaseTags", () => {
   it("lists stable versions only, newest first", () => {
     const json = JSON.stringify([
-      { name: "v2026.4" }, { name: "v2027-beta" }, { name: "v2026.10" }, { name: "v2026-rc" },
-      { name: "v2025.5" }, { name: "release-2026" }, { name: "v2026.0" },
+      { name: "v2026.4" },
+      { name: "v2027-beta" },
+      { name: "v2026.10" },
+      { name: "v2026-rc" },
+      { name: "v2025.5" },
+      { name: "release-2026" },
+      { name: "v2026.0" },
     ]);
     expect(parseReleaseTags(json)).toEqual(["2026.10", "2026.4", "2026.0", "2025.5"]);
   });
@@ -28,7 +33,11 @@ describe("sourceTarballUrl", () => {
 
 describe("condaPlatform", () => {
   it("maps OS and architecture to the conda-forge platform", () => {
-    expect([condaPlatform("linux", "x64"), condaPlatform("linux", "arm64"), condaPlatform("macos", "arm64"), condaPlatform("macos", "x64")])
-      .toEqual(["linux-64", "linux-aarch64", "osx-arm64", "osx-64"]);
+    expect([
+      condaPlatform("linux", "x64"),
+      condaPlatform("linux", "arm64"),
+      condaPlatform("macos", "arm64"),
+      condaPlatform("macos", "x64"),
+    ]).toEqual(["linux-64", "linux-aarch64", "osx-arm64", "osx-64"]);
   });
 });

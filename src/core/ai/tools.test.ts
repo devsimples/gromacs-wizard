@@ -1,7 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { machine } from "../testing.js";
-import { contextLog, contextMachineReport, parseRstSections, searchGuide, validateProposal, type AiContext } from "./tools.js";
+import {
+  type AiContext,
+  contextLog,
+  contextMachineReport,
+  parseRstSections,
+  searchGuide,
+  validateProposal,
+} from "./tools.js";
 
 const guide = parseRstSections(readFileSync("resources/guide/install-guide-2026.4.rst", "utf8"));
 
@@ -28,7 +35,9 @@ describe("parseRstSections", () => {
 
 describe("searchGuide", () => {
   it("finds the official guide section about OpenMP on macOS", () => {
-    expect(searchGuide(guide, "OpenMP macOS Apple clang")[0]?.body).toMatch(/Apple has unfortunately explicitly disabled/);
+    expect(searchGuide(guide, "OpenMP macOS Apple clang")[0]?.body).toMatch(
+      /Apple has unfortunately explicitly disabled/,
+    );
   });
 });
 

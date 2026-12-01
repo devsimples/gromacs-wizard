@@ -32,13 +32,17 @@ export function recommendMethod(
   if (wantsGpu && nvidiaWithoutToolkit && m.os.platform !== "macos" && m.os.arch === "x64") {
     return {
       method: "conda",
-      reason: "You have an NVIDIA GPU but no CUDA toolkit. The conda-forge package already includes CUDA for Linux x86-64.",
+      reason:
+        "You have an NVIDIA GPU but no CUDA toolkit. The conda-forge package already includes CUDA for Linux x86-64.",
     };
   }
 
   const modest = m.cpu.physicalCores < 4 || m.memory.totalBytes < 8 * GiB;
   if (modest) {
-    return { method: binary, reason: "This machine has limited resources: a ready-made package avoids a long, heavy build." };
+    return {
+      method: binary,
+      reason: "This machine has limited resources: a ready-made package avoids a long, heavy build.",
+    };
   }
 
   if (binary === "brew") {

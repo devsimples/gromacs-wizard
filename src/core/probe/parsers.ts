@@ -52,8 +52,7 @@ export interface CpuInfo {
 /** Contents of /proc/cpuinfo (x86 and ARM). */
 export function parseCpuinfo(text: string): CpuInfo {
   const blocks = text.split(/\n\s*\n/).filter((b) => /^processor\s*:/m.test(b));
-  const field = (b: string, name: string) =>
-    b.match(new RegExp(`^${name}\\s*:\\s*(.*)$`, "m"))?.[1]?.trim();
+  const field = (b: string, name: string) => b.match(new RegExp(`^${name}\\s*:\\s*(.*)$`, "m"))?.[1]?.trim();
   const first = blocks[0] ?? "";
   const vendorId = field(first, "vendor_id") ?? field(first, "CPU implementer") ?? "";
   const flagText = field(first, "flags") ?? field(first, "Features") ?? "";
@@ -84,12 +83,14 @@ export function parseOsRelease(text: string): string | undefined {
 
 /** `wsl.exe -l -q` writes UTF-16LE; read as latin1, every character is followed by NUL. */
 export function parseWslList(raw: string): string[] {
-  return raw
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: wsl.exe prints UTF-16LE; dropping NULs decodes it.
-    .replace(/\u0000/g, "")
-    .split(/\r?\n/)
-    .map((s) => s.trim())
-    .filter(Boolean);
+  return (
+    raw
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: wsl.exe prints UTF-16LE; dropping NULs decodes it.
+      .replace(/\u0000/g, "")
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+  );
 }
 
 /** `lspci` (all lines); returns only display controllers. */

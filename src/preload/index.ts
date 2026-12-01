@@ -1,6 +1,6 @@
-import { contextBridge, ipcRenderer, type IpcRendererEvent } from "electron";
-import type { AiEvent, WizardApi } from "../shared/api.js";
+import { contextBridge, type IpcRendererEvent, ipcRenderer } from "electron";
 import type { RunnerEvent } from "../core/runner/run-plan.js";
+import type { AiEvent, WizardApi } from "../shared/api.js";
 
 function subscribe<T>(channel: string, cb: (e: T) => void): () => void {
   const listener = (_e: IpcRendererEvent, payload: T) => cb(payload);

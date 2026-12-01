@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Proposal } from "../../core/ai/tools";
-import type { RunOutcome, RunnerEvent } from "../../core/runner/run-plan";
+import type { RunnerEvent, RunOutcome } from "../../core/runner/run-plan";
 import type { FeatureId, InstallMethod, Plan, StepId } from "../../core/types";
 import type { SessionView } from "../../shared/api";
 import { AiPanel } from "./AiPanel";
@@ -11,10 +11,10 @@ import {
   InstallScreen,
   LicenseScreen,
   MethodScreen,
+  type StepState,
   SummaryScreen,
   TestsScreen,
   WelcomeScreen,
-  type StepState,
 } from "./screens";
 
 export const SCREENS = [
@@ -86,7 +86,10 @@ export function App() {
   const runProbe = useCallback(async () => {
     update({ probing: true, probeError: undefined });
     try {
-      const session = await window.api.probe({ version: state.version, ...(state.installRoot ? { installRoot: state.installRoot } : {}) });
+      const session = await window.api.probe({
+        version: state.version,
+        ...(state.installRoot ? { installRoot: state.installRoot } : {}),
+      });
       update((s) => ({
         session,
         probing: false,
@@ -229,7 +232,16 @@ export function App() {
           {screen === 4 && <MethodScreen {...props} />}
           {screen === 5 && <SummaryScreen {...props} />}
           {screen === 6 && <InstallScreen {...props} />}
-          {screen === 7 && <TestsScreen {...props} onRetry={() => { setScreen(6); void startInstall(); }} onEdit={() => setScreen(5)} />}
+          {screen === 7 && (
+            <TestsScreen
+              {...props}
+              onRetry={() => {
+                setScreen(6);
+                void startInstall();
+              }}
+              onEdit={() => setScreen(5)}
+            />
+          )}
           {screen === 8 && <DoneScreen {...props} />}
         </div>
         <footer className="nav">

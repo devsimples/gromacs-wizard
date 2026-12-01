@@ -53,7 +53,8 @@ export function readResult(event: unknown): ClaudeResult | undefined {
   if (!isObj(event) || event.type !== "result") return undefined;
   const subtype = typeof event.subtype === "string" ? event.subtype : "unknown";
   const r: ClaudeResult = { ok: event.is_error !== true && subtype === "success", subtype };
-  if (event.structured_output !== undefined && event.structured_output !== null) r.structuredOutput = event.structured_output;
+  if (event.structured_output !== undefined && event.structured_output !== null)
+    r.structuredOutput = event.structured_output;
   if (typeof event.result === "string" && event.result) r.text = event.result;
   if (typeof event.total_cost_usd === "number") r.costUsd = event.total_cost_usd;
   return r;

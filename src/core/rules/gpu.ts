@@ -40,16 +40,21 @@ function evaluate(gpu: Gpu, m: MachineReport, req: VersionRequirements): GpuDeci
         return { gpu, reason: `${gpu.model} found, but the CUDA toolkit (nvcc) is not installed.` };
       }
       if (!atLeast(t.nvcc.version, req.cuda)) {
-        return { gpu, reason: `CUDA toolkit ${t.nvcc.version} is too old; GROMACS ${req.version} needs ${req.cuda} or newer.` };
+        return {
+          gpu,
+          reason: `CUDA toolkit ${t.nvcc.version} is too old; GROMACS ${req.version} needs ${req.cuda} or newer.`,
+        };
       }
       return { backend: "CUDA", gpu };
     }
     case "amd":
       if (!t.hipcc?.version) return { gpu, reason: `${gpu.model} found, but ROCm (hipcc) is not installed.` };
-      if (!atLeast(t.hipcc.version, req.rocm)) return { gpu, reason: `ROCm ${t.hipcc.version} is too old; the minimum is ${req.rocm}.` };
+      if (!atLeast(t.hipcc.version, req.rocm))
+        return { gpu, reason: `ROCm ${t.hipcc.version} is too old; the minimum is ${req.rocm}.` };
       return { backend: "HIP", gpu };
     case "intel":
-      if (!t.icpx?.version) return { gpu, reason: `${gpu.model} found, but the oneAPI DPC++ compiler (icpx) is not installed.` };
+      if (!t.icpx?.version)
+        return { gpu, reason: `${gpu.model} found, but the oneAPI DPC++ compiler (icpx) is not installed.` };
       return { backend: "SYCL", gpu };
     case "apple":
       return {

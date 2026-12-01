@@ -7,7 +7,7 @@ import { downloadPageUrl, parseMd5FromDownloadPage } from "../releases.js";
 import type { Plan, Step, StepId } from "../types.js";
 import { downloadFile, md5File, runCommand, signalTree } from "./exec.js";
 import { firstErrorExcerpt } from "./logs.js";
-import { watchdogDecision, type WatchdogConfig } from "./watchdog.js";
+import { type WatchdogConfig, watchdogDecision } from "./watchdog.js";
 
 const GiB = 1024 ** 3;
 

@@ -3,19 +3,34 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Plan, Step } from "../types.js";
-import { runPlan, type RunnerEvent } from "./run-plan.js";
+import { type RunnerEvent, runPlan } from "./run-plan.js";
 
 const node = process.execPath;
 const GiB = 1024 ** 3;
 
 function planWith(steps: Step[]): Plan {
   return {
-    method: "source", version: "2026.4", variant: "cpu", installPrefix: "/x", buildDir: "/x/b", sourceDir: "/x/s",
-    cmakeOptions: {}, jobs: 1, warnings: [], steps, binary: "gmx", activation: "",
+    method: "source",
+    version: "2026.4",
+    variant: "cpu",
+    installPrefix: "/x",
+    buildDir: "/x/b",
+    sourceDir: "/x/s",
+    cmakeOptions: {},
+    jobs: 1,
+    warnings: [],
+    steps,
+    binary: "gmx",
+    activation: "",
   };
 }
 const nodeStep = (id: Step["id"], code: string, extra: Partial<Step> = {}): Step => ({
-  id, label: id, command: node, args: ["-e", code], resumable: true, ...extra,
+  id,
+  label: id,
+  command: node,
+  args: ["-e", code],
+  resumable: true,
+  ...extra,
 });
 
 async function run(plan: Plan, workRoot: string, opts: { memory?: number[]; signal?: AbortSignal } = {}) {
@@ -43,7 +58,9 @@ describe("runPlan", () => {
     expect(first.events.filter((e) => e.type === "stepDone").map((e) => e.stepId)).toEqual(["configure", "build"]);
 
     const second = await run(plan, work);
-    expect(second.events.filter((e) => e.type === "stepDone").every((e) => e.type === "stepDone" && e.skipped)).toBe(true);
+    expect(second.events.filter((e) => e.type === "stepDone").every((e) => e.type === "stepDone" && e.skipped)).toBe(
+      true,
+    );
   });
 
   it("stops at the first failing step and returns the error excerpt", async () => {
@@ -63,7 +80,9 @@ describe("runPlan", () => {
     const work = await mkdtemp(join(tmpdir(), "gw-"));
     const file = join(work, "t.tar.gz");
     await writeFile(file, "tampered contents");
-    const plan = planWith([{ id: "verify", label: "v", file, md5: "fbe7d5071dee17e3f448502b1fd30d55", resumable: true }]);
+    const plan = planWith([
+      { id: "verify", label: "v", file, md5: "fbe7d5071dee17e3f448502b1fd30d55", resumable: true },
+    ]);
     const { outcome } = await run(plan, work);
     expect(outcome).toMatchObject({ ok: false, failedStep: "verify" });
     expect(outcome.ok === false && "message" in outcome && outcome.message).toMatch(/md5/);

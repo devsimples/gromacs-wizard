@@ -32,7 +32,9 @@ export function ClaudeStatus() {
   return (
     <div className="claude-missing">
       <small className="reason">{status.reason}</small>
-      <button type="button" className="link" onClick={check}>Check again</button>
+      <button type="button" className="link" onClick={check}>
+        Check again
+      </button>
     </div>
   );
 }
@@ -117,29 +119,52 @@ export function AiPanel(props: {
       <header>
         <strong>Assistant (Claude)</strong>
         <div>
-          <button type="button" className="link" onClick={() => { void window.api.ai.reset(); setMessages([]); }}>New conversation</button>
-          <button type="button" className="link" onClick={props.onClose} aria-label="Close">✕</button>
+          <button
+            type="button"
+            className="link"
+            onClick={() => {
+              void window.api.ai.reset();
+              setMessages([]);
+            }}
+          >
+            New conversation
+          </button>
+          <button type="button" className="link" onClick={props.onClose} aria-label="Close">
+            ✕
+          </button>
         </div>
       </header>
-      <div className="ai-status"><ClaudeStatus /></div>
+      <div className="ai-status">
+        <ClaudeStatus />
+      </div>
 
       {!consent && (
         <div className="consent">
-          <p><strong>Before sending</strong></p>
+          <p>
+            <strong>Before sending</strong>
+          </p>
           <p>To answer, the assistant uses your Claude Code, which sends to Anthropic:</p>
           <ul>
             <li>the machine report (OS, CPU, memory, GPU, compiler versions);</li>
             <li>the installation plan and log excerpts when you ask for a diagnosis;</li>
             <li>your question.</li>
           </ul>
-          <p>Before sending, the installer removes your user name, computer name, home folder paths and API keys. Usage counts against your Claude account.</p>
-          <button type="button" className="primary" onClick={accept}>Got it, send</button>
+          <p>
+            Before sending, the installer removes your user name, computer name, home folder paths and API keys. Usage
+            counts against your Claude account.
+          </p>
+          <button type="button" className="primary" onClick={accept}>
+            Got it, send
+          </button>
         </div>
       )}
 
       <div className="messages">
         {messages.length === 0 && consent && (
-          <p className="muted">Ask anything about the installation. For example: “Do I need MPI?” or “Why build from source instead of using the package?”</p>
+          <p className="muted">
+            Ask anything about the installation. For example: “Do I need MPI?” or “Why build from source instead of
+            using the package?”
+          </p>
         )}
         {messages.map((m, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: messages are only appended, or the last one replaced.
@@ -148,14 +173,29 @@ export function AiPanel(props: {
             {m.text && <p>{m.text}</p>}
             {m.error && <p className="reason">{m.error}</p>}
             {m.rejected && (
-              <p className="muted">A suggested change was discarded because the installer does not allow it: {m.rejected.join(" ")}</p>
+              <p className="muted">
+                A suggested change was discarded because the installer does not allow it: {m.rejected.join(" ")}
+              </p>
             )}
             {m.proposal && (
               <div className="proposal">
                 <strong>Suggested change</strong>
                 <p>{m.proposal.rationale}</p>
-                <pre>{JSON.stringify({ features: m.proposal.features, overrides: m.proposal.overrides, jobs: m.proposal.jobs, method: m.proposal.method }, null, 1)}</pre>
-                <button type="button" className="primary" onClick={() => m.proposal && props.onApply(m.proposal)}>Apply and review the plan</button>
+                <pre>
+                  {JSON.stringify(
+                    {
+                      features: m.proposal.features,
+                      overrides: m.proposal.overrides,
+                      jobs: m.proposal.jobs,
+                      method: m.proposal.method,
+                    },
+                    null,
+                    1,
+                  )}
+                </pre>
+                <button type="button" className="primary" onClick={() => m.proposal && props.onApply(m.proposal)}>
+                  Apply and review the plan
+                </button>
               </div>
             )}
           </div>
@@ -172,7 +212,9 @@ export function AiPanel(props: {
         }}
       >
         <input value={input} disabled={busy} placeholder="Your question…" onChange={(e) => setInput(e.target.value)} />
-        <button type="submit" className="primary" disabled={busy || !input.trim()}>Send</button>
+        <button type="submit" className="primary" disabled={busy || !input.trim()}>
+          Send
+        </button>
       </form>
     </aside>
   );

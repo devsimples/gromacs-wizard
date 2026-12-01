@@ -46,14 +46,12 @@ export function parseRequirements(version: string, src: CMakeSources): VersionRe
 
   return {
     version,
-    cmake:
-      src.cmakeLists.match(/cmake_minimum_required\(VERSION\s+([0-9.]+)/)?.[1] ?? fallback.cmake,
+    cmake: src.cmakeLists.match(/cmake_minimum_required\(VERSION\s+([0-9.]+)/)?.[1] ?? fallback.cmake,
     gcc: setVar(src.cmakeLists, "GMX_GCC_MINIMUM_REQUIRED_VERSION") ?? fallback.gcc,
     clang: setVar(src.cmakeLists, "GMX_CLANG_MINIMUM_REQUIRED_VERSION") ?? fallback.clang,
     cuda: setVar(src.cmakeLists, "GMX_CUDA_MINIMUM_REQUIRED_VERSION") ?? fallback.cuda,
     cudaComputeCapability:
-      setVar(src.cmakeLists, "GMX_CUDA_MINIMUM_REQUIRED_COMPUTE_CAPABILITY") ??
-      fallback.cudaComputeCapability,
+      setVar(src.cmakeLists, "GMX_CUDA_MINIMUM_REQUIRED_COMPUTE_CAPABILITY") ?? fallback.cudaComputeCapability,
     opencl: openclMajor && openclMinor ? `${openclMajor}.${openclMinor}` : fallback.opencl,
     hdf5: setVar(src.hdf5Module, "GMX_HDF5_MINIMUM_REQUIRED_VERSION") ?? fallback.hdf5,
     rocm: fallback.rocm,

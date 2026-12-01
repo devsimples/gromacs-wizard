@@ -22,12 +22,7 @@ const { join, dirname } = posix;
  * Builds the installation plan. Pure function: same input, same plan.
  * The AI never replaces this function; it only proposes patches that go through `validatePatch`.
  */
-export function decide(
-  m: MachineReport,
-  choices: Choices,
-  req: VersionRequirements,
-  paths: Paths,
-): Plan {
+export function decide(m: MachineReport, choices: Choices, req: VersionRequirements, paths: Paths): Plan {
   const f = choices.features;
   const method: InstallMethod = choices.method ?? recommendMethod(m, f, req).method;
   const gpu: GpuDecision = f.gpu === false ? {} : chooseGpuBackend(m, req);
@@ -42,7 +37,9 @@ export function decide(
 
   const ignored = SOURCE_ONLY.filter((id) => f[id]);
   if (method !== "source" && ignored.length) {
-    warnings.push(`Chosen features the ready-made package does not offer will be ignored: ${ignored.join(", ")}. Build from source to get them.`);
+    warnings.push(
+      `Chosen features the ready-made package does not offer will be ignored: ${ignored.join(", ")}. Build from source to get them.`,
+    );
   }
 
   if (method === "brew") return brewPlan(choices.version, variant, warnings);
@@ -204,9 +201,7 @@ function condaPlan(
   const mamba = join(paths.workRoot, "bin", "micromamba");
   const cuda = backend === "CUDA" || (f.gpu !== false && m.gpus.some((g) => g.vendor === "nvidia"));
   const build = `${f.mpi ? "mpi_openmpi" : "nompi"}${cuda ? "_cuda" : ""}${f.double ? "_dblprec" : ""}*`;
-  warnings.push(
-    `conda-forge installs the newest version it publishes, which may be older than ${choices.version}.`,
-  );
+  warnings.push(`conda-forge installs the newest version it publishes, which may be older than ${choices.version}.`);
   if (cuda && !(m.os.platform === "linux" && m.os.arch === "x64")) {
     warnings.push("conda-forge only publishes CUDA builds for Linux x86-64.");
   }
@@ -248,9 +243,16 @@ function brewPlan(version: string, variant: string, warnings: string[]): Plan {
     sourceDir: "",
     cmakeOptions: {},
     jobs: 1,
-    warnings: variant === "cpu" ? warnings : [...warnings, "Chosen features that Homebrew does not offer were ignored."],
+    warnings:
+      variant === "cpu" ? warnings : [...warnings, "Chosen features that Homebrew does not offer were ignored."],
     steps: [
-      { id: "install", label: "Install GROMACS with Homebrew", command: "brew", args: ["install", "gromacs"], resumable: true },
+      {
+        id: "install",
+        label: "Install GROMACS with Homebrew",
+        command: "brew",
+        args: ["install", "gromacs"],
+        resumable: true,
+      },
       smokeStep("gmx"),
     ],
     binary: "gmx",
@@ -335,5 +337,11 @@ function bootstrapStep(m: MachineReport, paths: Paths): Step {
 }
 
 function smokeStep(gmx: string): Step {
-  return { id: "smoke", label: "Check the installation (gmx --version)", command: gmx, args: ["--version"], resumable: true };
+  return {
+    id: "smoke",
+    label: "Check the installation (gmx --version)",
+    command: gmx,
+    args: ["--version"],
+    resumable: true,
+  };
 }
