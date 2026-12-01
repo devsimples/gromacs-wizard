@@ -38,8 +38,18 @@ export function featureAvailability(m: MachineReport, req: VersionRequirements):
           reason: `${gpu.gpu?.model} via ${gpu.backend}${gpu.warning ? `. ${gpu.warning}` : ""}`,
         }
       : { id: "gpu", available: false, defaultOn: false, reason: gpu.reason ?? "No compatible GPU found." },
-    { id: "mpi", available: true, defaultOn: false, ...(t.mpicc ? {} : { reason: "The installer sets up OpenMPI in its own environment." }) },
-    { id: "double", available: true, defaultOn: false, reason: "Slower; GROMACS recommends mixed precision in most cases." },
+    {
+      id: "mpi",
+      available: true,
+      defaultOn: false,
+      ...(t.mpicc ? {} : { reason: "The installer sets up OpenMPI in its own environment." }),
+    },
+    {
+      id: "double",
+      available: true,
+      defaultOn: false,
+      reason: "Slower; GROMACS recommends mixed precision in most cases.",
+    },
     { id: "plumed", available: true, defaultOn: false },
     { id: "colvars", available: true, defaultOn: true },
     hdf5Ok
@@ -60,7 +70,12 @@ export function featureAvailability(m: MachineReport, req: VersionRequirements):
       ? { id: "hwloc", available: true, defaultOn: true }
       : { id: "hwloc", available: false, defaultOn: false, reason: "hwloc not found." },
     m.network?.gromacsReachable === false
-      ? { id: "regressionTests", available: false, defaultOn: false, reason: "No network access to download the tests." }
+      ? {
+          id: "regressionTests",
+          available: false,
+          defaultOn: false,
+          reason: "No network access to download the tests.",
+        }
       : { id: "regressionTests", available: true, defaultOn: true },
     t.python
       ? { id: "gmxapi", available: true, defaultOn: false }

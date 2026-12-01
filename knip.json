@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["fixtures/fake-claude.mjs"],
+  "project": ["src/**/*.{ts,tsx}", "fixtures/*.mjs"],
+  "ignoreExportsUsedInFile": true
+}

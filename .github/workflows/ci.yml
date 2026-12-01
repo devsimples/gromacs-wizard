@@ -9,6 +9,21 @@ permissions:
   contents: read
 
 jobs:
+  quality:
+    name: Lint, format and dead code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Biome (lint, format, import order)
+        run: npx biome ci .
+      - name: Unused files, exports and dependencies
+        run: npm run knip
+
   test:
     name: Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -24,7 +39,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - run: npm test
+      - name: Tests with coverage thresholds
+        run: npm run test:coverage
+      - name: Upload the coverage report
+        if: ${{ !cancelled() && matrix.os == 'ubuntu-latest' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 14
       - run: npm run build
       - run: npm run build:cli
       - name: CLI smoke test (machine check and plan, nothing installed)

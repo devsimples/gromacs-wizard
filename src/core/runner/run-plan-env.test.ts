@@ -17,8 +17,17 @@ describe("runPlan environment", () => {
     await chmod(tool, 0o755);
 
     const plan: Plan = {
-      method: "source", version: "2026.4", variant: "cpu", installPrefix: "/x", buildDir: "/x/b", sourceDir: "/x/s",
-      cmakeOptions: {}, jobs: 1, warnings: [], binary: "gmx", activation: "",
+      method: "source",
+      version: "2026.4",
+      variant: "cpu",
+      installPrefix: "/x",
+      buildDir: "/x/b",
+      sourceDir: "/x/s",
+      cmakeOptions: {},
+      jobs: 1,
+      warnings: [],
+      binary: "gmx",
+      activation: "",
       steps: [{ id: "configure", label: "configure", command: "mds-fake-cmake", args: [], resumable: true }],
     };
     const lines: string[] = [];

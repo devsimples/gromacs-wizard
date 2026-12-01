@@ -20,6 +20,7 @@ An accepted ADR is not edited to change the decision. To change it, write a new 
 | [0011](0011-name-md-simples-powered-by-devsimples.md) | The product is called MD Simples, powered by DevSimples | Accepted |
 | [0012](0012-standalone-open-source-project.md) | MD Simples is a standalone open-source project under Apache-2.0 | Accepted |
 | [0013](0013-testing-strategy.md) | Testing: real command outputs, fakes only at boundaries, a real end-to-end build, an automated UI tour | Accepted |
+| [0014](0014-code-quality-gates.md) | Code quality gates: Biome, knip, a coverage floor and renderer component tests | Accepted |
 
 ## Template
 

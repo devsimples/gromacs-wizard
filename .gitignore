@@ -6,3 +6,4 @@ dist/
 # Internal planning notes, kept out of the public repository
 SPEC.md
 .DS_Store
+coverage/

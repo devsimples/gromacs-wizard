@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { checkMachine, canProceed } from "./checks.js";
 import { requirementsFor } from "../requirements.js";
-import { machine, GiB } from "../testing.js";
+import { GiB, machine } from "../testing.js";
+import { canProceed, checkMachine } from "./checks.js";
 
 const req = requirementsFor("2026.4");
-const level = (m: ReturnType<typeof machine>, id: string) =>
-  checkMachine(m, req).find((c) => c.id === id)?.level;
+const level = (m: ReturnType<typeof machine>, id: string) => checkMachine(m, req).find((c) => c.id === id)?.level;
 
 describe("checkMachine", () => {
   it("an ordinary Linux workstation passes without red items", () => {
@@ -25,7 +24,10 @@ describe("checkMachine", () => {
   });
 
   it("blocks Windows without WSL2 and gives the install command", () => {
-    const c = checkMachine(machine({ os: { platform: "windows", arch: "x64", wsl: { available: false, distros: [] } } }), req).find((x) => x.id === "wsl");
+    const c = checkMachine(
+      machine({ os: { platform: "windows", arch: "x64", wsl: { available: false, distros: [] } } }),
+      req,
+    ).find((x) => x.id === "wsl");
     expect(c?.level).toBe("red");
     expect(c?.fix).toMatch(/wsl --install/);
   });
@@ -52,7 +54,10 @@ describe("checkMachine", () => {
   });
 
   it("warns about missing OpenMP on macOS", () => {
-    const m = machine({ os: { platform: "macos", arch: "arm64" }, toolchain: { openmp: false, clang: { version: "17.0.0", apple: true } } });
+    const m = machine({
+      os: { platform: "macos", arch: "arm64" },
+      toolchain: { openmp: false, clang: { version: "17.0.0", apple: true } },
+    });
     expect(level(m, "openmp")).toBe("yellow");
   });
 

@@ -1,7 +1,7 @@
 // Context the assistant sends to Claude, and validation of what Claude proposes.
 // Everything is redacted before it leaves this module.
-import { validatePatch, type PlanPatch } from "../rules/patch.js";
-import { firstErrorExcerpt, redact, type RedactContext } from "../runner/logs.js";
+import { type PlanPatch, validatePatch } from "../rules/patch.js";
+import { firstErrorExcerpt, type RedactContext, redact } from "../runner/logs.js";
 import type { CheckItem, MachineReport, Plan, StepId } from "../types.js";
 
 export interface GuideSection {
@@ -46,7 +46,10 @@ export function parseRstSections(text: string): GuideSection[] {
 
 /** Keyword search; titles weigh more than the body. */
 export function searchGuide(guide: GuideSection[], query: string, limit = 3): GuideSection[] {
-  const terms = query.toLowerCase().split(/\W+/).filter((t) => t.length > 2);
+  const terms = query
+    .toLowerCase()
+    .split(/\W+/)
+    .filter((t) => t.length > 2);
   return guide
     .map((s) => {
       const title = s.title.toLowerCase();

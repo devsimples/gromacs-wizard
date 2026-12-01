@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Proposal } from "../../core/ai/tools";
-import type { RunOutcome, RunnerEvent } from "../../core/runner/run-plan";
+import type { RunnerEvent, RunOutcome } from "../../core/runner/run-plan";
 import type { FeatureId, InstallMethod, Plan, StepId } from "../../core/types";
 import type { SessionView } from "../../shared/api";
 import { AiPanel } from "./AiPanel";
@@ -11,10 +11,10 @@ import {
   InstallScreen,
   LicenseScreen,
   MethodScreen,
+  type StepState,
   SummaryScreen,
   TestsScreen,
   WelcomeScreen,
-  type StepState,
 } from "./screens";
 
 export const SCREENS = [
@@ -86,7 +86,10 @@ export function App() {
   const runProbe = useCallback(async () => {
     update({ probing: true, probeError: undefined });
     try {
-      const session = await window.api.probe({ version: state.version, ...(state.installRoot ? { installRoot: state.installRoot } : {}) });
+      const session = await window.api.probe({
+        version: state.version,
+        ...(state.installRoot ? { installRoot: state.installRoot } : {}),
+      });
       update((s) => ({
         session,
         probing: false,
@@ -111,10 +114,10 @@ export function App() {
     [update],
   );
 
-  // Entering the machine check screen starts the scan.
+  // Entering the machine check screen starts the scan. A failed scan waits for "Try again".
   useEffect(() => {
-    if (screen === 2 && !state.session && !state.probing) void runProbe();
-  }, [screen, state.session, state.probing, runProbe]);
+    if (screen === 2 && !state.session && !state.probing && !state.probeError) void runProbe();
+  }, [screen, state.session, state.probing, state.probeError, runProbe]);
 
   const buildPlan = useCallback(async () => {
     if (!state.method) return;
@@ -211,7 +214,7 @@ export function App() {
           ))}
         </ol>
         {state.aiEnabled && (
-          <button className="ai-toggle" onClick={() => setAiOpen((o) => !o)}>
+          <button type="button" className="ai-toggle" onClick={() => setAiOpen((o) => !o)}>
             {aiOpen ? "Close assistant" : "Ask the AI"}
           </button>
         )}
@@ -229,20 +232,29 @@ export function App() {
           {screen === 4 && <MethodScreen {...props} />}
           {screen === 5 && <SummaryScreen {...props} />}
           {screen === 6 && <InstallScreen {...props} />}
-          {screen === 7 && <TestsScreen {...props} onRetry={() => { setScreen(6); void startInstall(); }} onEdit={() => setScreen(5)} />}
+          {screen === 7 && (
+            <TestsScreen
+              {...props}
+              onRetry={() => {
+                setScreen(6);
+                void startInstall();
+              }}
+              onEdit={() => setScreen(5)}
+            />
+          )}
           {screen === 8 && <DoneScreen {...props} />}
         </div>
         <footer className="nav">
-          <button className="secondary" onClick={back} disabled={screen === 0 || state.installing}>
+          <button type="button" className="secondary" onClick={back} disabled={screen === 0 || state.installing}>
             Back
           </button>
           {screen < SCREENS.length - 1 && (
-            <button className="primary" onClick={next} disabled={!canNext}>
+            <button type="button" className="primary" onClick={next} disabled={!canNext}>
               {screen === 5 ? "Install" : screen === 7 ? "Finish" : "Next"}
             </button>
           )}
           {screen === SCREENS.length - 1 && (
-            <button className="primary" onClick={() => window.close()}>
+            <button type="button" className="primary" onClick={() => window.close()}>
               Close
             </button>
           )}

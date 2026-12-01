@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { machine } from "../testing.js";
-import { ask, buildTurnPrompt, type AssistantSession } from "./assistant.js";
+import { type AssistantSession, ask, buildTurnPrompt } from "./assistant.js";
 import type { AiContext } from "./tools.js";
 
 const fake = resolve("fixtures/fake-claude.mjs");
@@ -20,16 +20,35 @@ const ctx = (): AiContext => ({
 function run(output: object | undefined, session: AssistantSession, extraEnv: Record<string, string> = {}) {
   const dir = mkdtempSync(join(tmpdir(), "mds-ai-"));
   const log = join(dir, "calls.jsonl");
-  const env = { ...process.env, FAKE_CLAUDE_LOG: log, ...(output ? { FAKE_CLAUDE_OUTPUT: JSON.stringify(output) } : {}), ...extraEnv };
-  const outcome = ask({ claude: { path: fake, env }, cwd: dir, session, ctx: ctx(), question: "Why SIMD?", screen: "Summary" });
-  const calls = () => readFileSync(log, "utf8").trim().split("\n").map((l) => JSON.parse(l) as { argv: string[]; prompt: string });
+  const env = {
+    ...process.env,
+    FAKE_CLAUDE_LOG: log,
+    ...(output ? { FAKE_CLAUDE_OUTPUT: JSON.stringify(output) } : {}),
+    ...extraEnv,
+  };
+  const outcome = ask({
+    claude: { path: fake, env },
+    cwd: dir,
+    session,
+    ctx: ctx(),
+    question: "Why SIMD?",
+    screen: "Summary",
+  });
+  const calls = () =>
+    readFileSync(log, "utf8")
+      .trim()
+      .split("\n")
+      .map((l) => JSON.parse(l) as { argv: string[]; prompt: string });
   return { outcome, calls };
 }
 
 describe("ask", () => {
   it("returns the answer and a proposal that passed validation", async () => {
     const session = { id: "11111111-1111-4111-8111-111111111111", started: false };
-    const { outcome } = run({ answer: "Use AVX2_256.", proposal: { rationale: "Xeon Silver", overrides: { GMX_SIMD: "AVX2_256" } } }, session);
+    const { outcome } = run(
+      { answer: "Use AVX2_256.", proposal: { rationale: "Xeon Silver", overrides: { GMX_SIMD: "AVX2_256" } } },
+      session,
+    );
     expect(await outcome).toEqual({
       ok: true,
       answer: "Use AVX2_256.",
@@ -40,7 +59,10 @@ describe("ask", () => {
 
   it("drops a proposal the validator rejects and says why", async () => {
     const session = { id: "22222222-2222-4222-8222-222222222222", started: false };
-    const { outcome } = run({ answer: "Try this.", proposal: { rationale: "x", overrides: { CMAKE_CXX_FLAGS: "-O0" } } }, session);
+    const { outcome } = run(
+      { answer: "Try this.", proposal: { rationale: "x", overrides: { CMAKE_CXX_FLAGS: "-O0" } } },
+      session,
+    );
     const r = await outcome;
     expect(r.ok && r.proposal).toBeFalsy();
     expect(r.ok && r.rejected?.[0]).toMatch(/CMAKE_CXX_FLAGS/);

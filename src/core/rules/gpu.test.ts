@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { chooseGpuBackend } from "./gpu.js";
 import { requirementsFor } from "../requirements.js";
 import { machine } from "../testing.js";
+import { chooseGpuBackend } from "./gpu.js";
 
 const req = requirementsFor("2026.4");
 const rtx = { vendor: "nvidia" as const, model: "RTX 3080", computeCapability: "8.6" };

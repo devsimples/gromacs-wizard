@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { validatePatch } from "./patch.js";
 import { machine } from "../testing.js";
+import { validatePatch } from "./patch.js";
 
 const m = machine({ cpu: { physicalCores: 8 } });
 
@@ -36,4 +36,3 @@ describe("validatePatch", () => {
     }
   });
 });
-

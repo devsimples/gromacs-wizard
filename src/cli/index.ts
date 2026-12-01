@@ -8,7 +8,7 @@ import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { ask } from "../core/ai/assistant.js";
 import { detectLocalClaude } from "../core/ai/claude/detect.js";
-import { parseRstSections, type GuideSection } from "../core/ai/tools.js";
+import { type GuideSection, parseRstSections } from "../core/ai/tools.js";
 import { canProceed } from "../core/rules/checks.js";
 import { FEATURE_LABELS } from "../core/rules/features.js";
 import type { FeatureId, InstallMethod, Plan } from "../core/types.js";
@@ -177,7 +177,9 @@ async function main() {
       console.log("\nInstallation cancelled. Run the same command again to continue where it stopped.");
       process.exitCode = 130;
     } else {
-      console.error(`\n✖ Failed at "${outcome.failedStep}": ${outcome.message}\nFull log: ${outcome.logFile}\n\n${outcome.excerpt}`);
+      console.error(
+        `\n✖ Failed at "${outcome.failedStep}": ${outcome.message}\nFull log: ${outcome.logFile}\n\n${outcome.excerpt}`,
+      );
       process.exitCode = 1;
     }
     return;
@@ -189,7 +191,9 @@ async function main() {
 
 function printProbe(s: Session) {
   const r = s.report;
-  console.log(`Machine: ${r.os.distro ?? r.os.platform} (${r.os.arch}) · ${r.cpu.model} · ${r.cpu.physicalCores} cores`);
+  console.log(
+    `Machine: ${r.os.distro ?? r.os.platform} (${r.os.arch}) · ${r.cpu.model} · ${r.cpu.physicalCores} cores`,
+  );
   console.log(`GPUs: ${r.gpus.map((g) => g.model).join(", ") || "none"}\n`);
   for (const c of s.checks) {
     console.log(`${ICON[c.level]} ${c.title}: ${c.detail}`);
@@ -222,7 +226,10 @@ async function loadGuide(): Promise<GuideSection[]> {
 }
 
 function csv(v: string | undefined): string[] {
-  return (v ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  return (v ?? "")
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean);
 }
 
 main().catch((err) => {

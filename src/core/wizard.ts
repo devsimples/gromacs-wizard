@@ -5,13 +5,13 @@ import { posix } from "node:path";
 import { collectMachineReport } from "./probe/collect.js";
 import { toolEnv } from "./probe/env.js";
 import { availableMemory, hostPlatform, hostProbeDeps, listWslDistros, wslProbeDeps } from "./probe/host.js";
-import { FALLBACK_VERSION, TAGS_URL, parseReleaseTags } from "./releases.js";
+import { FALLBACK_VERSION, parseReleaseTags, TAGS_URL } from "./releases.js";
 import { requirementsFor } from "./requirements.js";
 import { checkMachine } from "./rules/checks.js";
 import { defaultFeatures, featureAvailability } from "./rules/features.js";
-import { recommendMethod, type MethodRecommendation } from "./rules/method.js";
+import { type MethodRecommendation, recommendMethod } from "./rules/method.js";
 import { decide } from "./rules/plan.js";
-import { runPlan, type RunOutcome, type RunnerEvent } from "./runner/run-plan.js";
+import { type RunnerEvent, type RunOutcome, runPlan } from "./runner/run-plan.js";
 import { toWslPlan } from "./runner/wsl.js";
 import type {
   CheckItem,
@@ -100,7 +100,10 @@ export async function install(
   opts: { onEvent: (e: RunnerEvent) => void; signal?: AbortSignal },
 ): Promise<RunOutcome> {
   return runPlan(plan, {
-    workRoot: s.target.kind === "wsl" ? `\\\\wsl.localhost\\${s.target.distro}${s.paths.workRoot.replace(/\//g, "\\")}` : s.paths.workRoot,
+    workRoot:
+      s.target.kind === "wsl"
+        ? `\\\\wsl.localhost\\${s.target.distro}${s.paths.workRoot.replace(/\//g, "\\")}`
+        : s.paths.workRoot,
     onEvent: opts.onEvent,
     ...(opts.signal ? { signal: opts.signal } : {}),
     deps: {

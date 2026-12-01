@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { featureAvailability, defaultFeatures } from "./features.js";
 import { requirementsFor } from "../requirements.js";
 import { machine } from "../testing.js";
+import { defaultFeatures, featureAvailability } from "./features.js";
 
 const req = requirementsFor("2026.4");
-const feat = (m: ReturnType<typeof machine>, id: string) =>
-  featureAvailability(m, req).find((f) => f.id === id);
+const feat = (m: ReturnType<typeof machine>, id: string) => featureAvailability(m, req).find((f) => f.id === id);
 
 describe("featureAvailability", () => {
   it("disables GPU when there is no backend, with the reason", () => {
@@ -15,7 +14,10 @@ describe("featureAvailability", () => {
   });
 
   it("turns GPU on by default when there is a backend", () => {
-    const m = machine({ gpus: [{ vendor: "nvidia", model: "RTX 4090", computeCapability: "8.9" }], toolchain: { nvcc: { version: "12.6" } } });
+    const m = machine({
+      gpus: [{ vendor: "nvidia", model: "RTX 4090", computeCapability: "8.9" }],
+      toolchain: { nvcc: { version: "12.6" } },
+    });
     expect(feat(m, "gpu")).toMatchObject({ available: true, defaultOn: true });
   });
 

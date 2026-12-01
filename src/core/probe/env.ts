@@ -10,7 +10,14 @@ const run = promisify(execFile);
 const SEP = process.platform === "win32" ? ";" : ":";
 
 /** Folders that GUI apps on macOS/Linux often lack on PATH. */
-const EXTRA_PATH = ["/opt/homebrew/bin", "/usr/local/bin", "/usr/local/cuda/bin", "/opt/rocm/bin", "/usr/sbin", "/sbin"];
+const EXTRA_PATH = [
+  "/opt/homebrew/bin",
+  "/usr/local/bin",
+  "/usr/local/cuda/bin",
+  "/opt/rocm/bin",
+  "/usr/sbin",
+  "/sbin",
+];
 
 /** Appends extra folders that exist and are missing, keeping the original PATH order first. */
 export function mergePath(path: string, extra: string[], exists: (p: string) => boolean = existsSync): string {

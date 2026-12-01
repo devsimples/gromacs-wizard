@@ -8,7 +8,6 @@ import type { ExecResult, ProbeDeps } from "./collect.js";
 import { toolEnv } from "./env.js";
 import { parseMeminfoAvailable, parseVmStatAvailable, parseWslList } from "./parsers.js";
 
-
 export function hostPlatform(): Platform {
   if (process.platform === "darwin") return "macos";
   if (process.platform === "win32") return "windows";

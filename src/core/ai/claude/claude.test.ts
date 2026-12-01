@@ -1,16 +1,28 @@
-import { describe, expect, it } from "vitest";
 import fc from "fast-check";
+import { describe, expect, it } from "vitest";
 import { buildClaudeArgs } from "./args.js";
-import { extractMarked, isSupportedVersion, parseClaudeVersion, MIN_CLAUDE_VERSION } from "./detect.js";
-import { JsonLineSplitter, encodeUserMessage, readResult } from "./stream.js";
+import { extractMarked, isSupportedVersion, MIN_CLAUDE_VERSION, parseClaudeVersion } from "./detect.js";
+import { encodeUserMessage, JsonLineSplitter, readResult } from "./stream.js";
 
 const schema = { type: "object", properties: { answer: { type: "string" } }, required: ["answer"] };
 
 describe("buildClaudeArgs", () => {
-  const args = buildClaudeArgs({ sessionId: "abc", mode: "start", jsonSchema: schema, appendSystemPrompt: "Be brief." });
+  const args = buildClaudeArgs({
+    sessionId: "abc",
+    mode: "start",
+    jsonSchema: schema,
+    appendSystemPrompt: "Be brief.",
+  });
 
   it("runs headless with stream-json in and out", () => {
-    expect(args.slice(0, 6)).toEqual(["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"]);
+    expect(args.slice(0, 6)).toEqual([
+      "-p",
+      "--input-format",
+      "stream-json",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+    ]);
   });
 
   it("creates the session with a fixed id, or resumes it", () => {
@@ -37,8 +49,11 @@ describe("buildClaudeArgs", () => {
 
 describe("JsonLineSplitter", () => {
   it("returns the same events however the stream is chunked", () => {
-    const events = [{ type: "system", subtype: "init" }, { type: "result", subtype: "success" }];
-    const text = events.map((e) => JSON.stringify(e)).join("\n") + "\n";
+    const events = [
+      { type: "system", subtype: "init" },
+      { type: "result", subtype: "success" },
+    ];
+    const text = `${events.map((e) => JSON.stringify(e)).join("\n")}\n`;
     fc.assert(
       fc.property(fc.array(fc.integer({ min: 1, max: text.length }), { maxLength: 6 }), (cuts) => {
         const s = new JsonLineSplitter();
@@ -71,12 +86,21 @@ describe("encodeUserMessage", () => {
 
 describe("readResult", () => {
   it("reads the structured output, cost and success flag from the result event", () => {
-    const ev = { type: "result", subtype: "success", is_error: false, structured_output: { answer: "ok" }, total_cost_usd: 0.03 };
+    const ev = {
+      type: "result",
+      subtype: "success",
+      is_error: false,
+      structured_output: { answer: "ok" },
+      total_cost_usd: 0.03,
+    };
     expect(readResult(ev)).toEqual({ ok: true, subtype: "success", structuredOutput: { answer: "ok" }, costUsd: 0.03 });
   });
 
   it("marks errors and ignores other events", () => {
-    expect(readResult({ type: "result", subtype: "error_max_turns", is_error: true })).toMatchObject({ ok: false, subtype: "error_max_turns" });
+    expect(readResult({ type: "result", subtype: "error_max_turns", is_error: true })).toMatchObject({
+      ok: false,
+      subtype: "error_max_turns",
+    });
     expect(readResult({ type: "assistant" })).toBeUndefined();
   });
 });
@@ -94,7 +118,9 @@ describe("Claude Code version", () => {
 
 describe("extractMarked", () => {
   it("reads the PATH printed between markers, ignoring shell banners around it", () => {
-    expect(extractMarked("Welcome!\n__MDS_BEGIN__/usr/bin:/opt/homebrew/bin__MDS_END__\nbye")).toBe("/usr/bin:/opt/homebrew/bin");
+    expect(extractMarked("Welcome!\n__MDS_BEGIN__/usr/bin:/opt/homebrew/bin__MDS_END__\nbye")).toBe(
+      "/usr/bin:/opt/homebrew/bin",
+    );
     expect(extractMarked("no markers")).toBeUndefined();
   });
 });
