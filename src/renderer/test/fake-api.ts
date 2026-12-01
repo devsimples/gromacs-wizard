@@ -31,7 +31,7 @@ export function sessionView(report: MachineReport, version = "2026.4"): SessionV
     features,
     defaults,
     recommendation: recommendMethod(report, defaults, req),
-    paths: { installRoot: "/home/ana/gromacs", workRoot: "/home/ana/.mdsimples" },
+    paths: { installRoot: "/home/ana/gromacs", workRoot: "/home/ana/.gromacs-wizard" },
     target: { kind: "host" },
     version,
   };

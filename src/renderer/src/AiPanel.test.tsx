@@ -5,7 +5,7 @@ import { installFakeApi } from "../test/fake-api";
 import { AiPanel } from "./AiPanel";
 
 function setup(props: { pendingQuestion?: string; consented?: boolean } = {}) {
-  if (props.consented) localStorage.setItem("mdsimples-ai-consent", "yes");
+  if (props.consented) localStorage.setItem("gromacs-wizard-ai-consent", "yes");
   const fake = installFakeApi();
   const handlers = { onConsumed: vi.fn(), onApply: vi.fn(), onClose: vi.fn() };
   const user = userEvent.setup();
@@ -25,7 +25,7 @@ describe("AiPanel", () => {
     expect(api.ai.ask).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Got it, send" }));
     expect(api.ai.ask).toHaveBeenCalledWith("Is CUDA needed?", "Summary");
-    expect(localStorage.getItem("mdsimples-ai-consent")).toBe("yes");
+    expect(localStorage.getItem("gromacs-wizard-ai-consent")).toBe("yes");
     expect(screen.queryByText("Before sending")).not.toBeInTheDocument();
   });
 

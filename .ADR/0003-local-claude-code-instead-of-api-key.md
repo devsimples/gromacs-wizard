@@ -12,7 +12,7 @@ The first implementation asked for an Anthropic API key (BYOK) and called the AP
 Other desktop tools already use the user's installed Claude Code, for example by running `claude -p` headless with `stream-json`, or through the Agent SDK pointed at the installed CLI (`pathToClaudeCodeExecutable`), as the Orca IDE does.
 
 The Agent SDK documentation says: *"Unless previously approved, Anthropic does not allow third party developers to offer claude.ai login or rate limits for their products, including agents built on the Claude Agent SDK."*
-MD Simples does not offer a login, handle credentials or ship Claude Code. It runs the `claude` program the user installed and logged in to themselves. Whether that pattern falls under the sentence above is not settled.
+gromacs-wizard does not offer a login, handle credentials or ship Claude Code. It runs the `claude` program the user installed and logged in to themselves. Whether that pattern falls under the sentence above is not settled.
 
 ## Decision
 
@@ -21,7 +21,7 @@ MD Simples does not offer a login, handle credentials or ship Claude Code. It ru
 - The conversation is one Claude Code session: the first question uses `--session-id <uuid>`, the next ones use `--resume <uuid>`. "New conversation" starts a new UUID.
 - No API key is asked for, stored or read. The `@anthropic-ai/sdk` dependency was removed.
 - If Claude Code is missing, too old or not logged in, the assistant shows why and how to fix it. The installer keeps working without AI.
-- Claude Code runs in a folder owned by the installer (`<userData>/assistant` in the app, `~/.mdsimples/assistant` in the CLI), so no project `CLAUDE.md` is loaded.
+- Claude Code runs in a folder owned by the installer (`<userData>/assistant` in the app, `~/.gromacs-wizard/assistant` in the CLI), so no project `CLAUDE.md` is loaded.
 - **Before a public release,** confirm with Anthropic that an open-source tool may run the user's own Claude Code this way.
 
 ## Alternatives considered
@@ -36,4 +36,4 @@ MD Simples does not offer a login, handle credentials or ship Claude Code. It ru
 - The installer depends on the `stream-json` format of Claude Code. The parser ignores unknown events, and the version is checked at startup.
 - Users without Claude Code get no assistant until they install it.
 - The policy question above is an open risk until Anthropic confirms.
-- Verified on 2026-11-30 with Claude Code 2.1.332: structured output, fixed session ID and `--resume` with context all worked, and a real question through `md-simples ask` was answered correctly.
+- Verified on 2026-11-30 with Claude Code 2.1.332: structured output, fixed session ID and `--resume` with context all worked, and a real question through `gromacs-wizard ask` was answered correctly.

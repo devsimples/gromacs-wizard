@@ -5,7 +5,7 @@ import { machine } from "../testing.js";
 import { toWslPlan, wslUncPath } from "./wsl.js";
 
 const req = requirementsFor("2026.4");
-const paths = { workRoot: "/home/ana/.mdsimples", installRoot: "/home/ana/gromacs" };
+const paths = { workRoot: "/home/ana/.gromacs-wizard", installRoot: "/home/ana/gromacs" };
 const plan = decide(
   machine({ cpu: { physicalCores: 4 } }),
   { version: "2026.4", method: "source", features: { regressionTests: true } },
@@ -37,7 +37,7 @@ describe("toWslPlan", () => {
 
   it("accesses downloaded files through the UNC path", () => {
     expect(step("download")?.file).toBe(
-      "\\\\wsl.localhost\\Ubuntu-24.04\\home\\ana\\.mdsimples\\downloads\\gromacs-2026.4.tar.gz",
+      "\\\\wsl.localhost\\Ubuntu-24.04\\home\\ana\\.gromacs-wizard\\downloads\\gromacs-2026.4.tar.gz",
     );
     expect(step("verify")?.file).toMatch(/^\\\\wsl\.localhost\\/);
   });
@@ -51,8 +51,8 @@ describe("toWslPlan", () => {
       "-c",
       'mkdir -p "$1" && tar -xzf "$2" -C "$1"',
       "sh",
-      "/home/ana/.mdsimples/src",
-      "/home/ana/.mdsimples/downloads/gromacs-2026.4.tar.gz",
+      "/home/ana/.gromacs-wizard/src",
+      "/home/ana/.gromacs-wizard/downloads/gromacs-2026.4.tar.gz",
     ]);
   });
 });

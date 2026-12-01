@@ -14,9 +14,9 @@ import { FEATURE_LABELS } from "../core/rules/features.js";
 import type { FeatureId, InstallMethod, Plan } from "../core/types.js";
 import { fetchVersions, install, makePlan, probeSession, type Session } from "../core/wizard.js";
 
-const HELP = `MD Simples — GROMACS installer (powered by DevSimples, https://devsimples.com.br/)
+const HELP = `gromacs-wizard — step-by-step installer for GROMACS
 
-Usage: md-simples <command> [options]
+Usage: gromacs-wizard <command> [options]
 
 Commands:
   probe              Check the machine and show the results
@@ -33,7 +33,7 @@ Options:
   --set K=V          Advanced CMake option (validated); can repeat
   --jobs <n>         Build jobs
   --install-root <p> Installation folder (default: ~/gromacs)
-  --work-root <p>    Working folder for downloads and builds (default: ~/.mdsimples)
+  --work-root <p>    Working folder for downloads and builds (default: ~/.gromacs-wizard)
   --json             JSON output
   --yes              Do not ask for confirmation
 `;
@@ -101,7 +101,7 @@ async function main() {
   if (cmd === "ask") {
     const question = positionals.slice(1).join(" ").trim();
     if (!question) {
-      console.error('Usage: md-simples ask "<question>"');
+      console.error('Usage: gromacs-wizard ask "<question>"');
       process.exitCode = 1;
       return;
     }

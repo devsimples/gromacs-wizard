@@ -79,7 +79,7 @@ describe("probeSession", () => {
     expect(s.version).toBe("2026.4");
     expect(s.paths).toEqual({
       installRoot: expect.stringMatching(/\/gromacs$/),
-      workRoot: expect.stringMatching(/\/\.mdsimples$/),
+      workRoot: expect.stringMatching(/\/\.gromacs-wizard$/),
     });
     expect(s.report.cpu.model).toBe("AMD EPYC");
     expect(s.checks.length).toBeGreaterThan(0);
@@ -87,10 +87,10 @@ describe("probeSession", () => {
   });
 
   it("uses the folders and version the user chose", async () => {
-    const s = await probeSession({ version: "2026.3", installRoot: "/data/gmx", workRoot: "/scratch/mds" });
+    const s = await probeSession({ version: "2026.3", installRoot: "/data/gmx", workRoot: "/scratch/gw" });
     expect(s.version).toBe("2026.3");
     expect(s.req.version).toBe("2026.3");
-    expect(s.paths).toEqual({ installRoot: "/data/gmx", workRoot: "/scratch/mds" });
+    expect(s.paths).toEqual({ installRoot: "/data/gmx", workRoot: "/scratch/gw" });
   });
 
   it("on Windows, probes the first WSL distribution that is not Docker's, with its Linux home", async () => {
@@ -100,7 +100,7 @@ describe("probeSession", () => {
     const s = await probeSession();
     expect(host.wslDeps).toHaveBeenCalledWith("Ubuntu-24.04", ["docker-desktop", "Ubuntu-24.04"]);
     expect(s.target).toEqual({ kind: "wsl", distro: "Ubuntu-24.04" });
-    expect(s.paths).toEqual({ installRoot: "/home/ana/gromacs", workRoot: "/home/ana/.mdsimples" });
+    expect(s.paths).toEqual({ installRoot: "/home/ana/gromacs", workRoot: "/home/ana/.gromacs-wizard" });
   });
 
   it("on Windows without WSL, describes Windows itself so the check blocks", async () => {
@@ -132,11 +132,11 @@ describe("makePlan", () => {
 
 describe("install", () => {
   it("works in the session's folder on the host", async () => {
-    const s = await probeSession({ workRoot: "/home/ana/.mdsimples" });
+    const s = await probeSession({ workRoot: "/home/ana/.gromacs-wizard" });
     const plan = makePlan(s, { features: s.defaults, method: "source" });
     const onEvent = vi.fn();
     expect(await install(plan, s, { onEvent })).toEqual({ ok: true });
-    expect(runner.ctx?.workRoot).toBe("/home/ana/.mdsimples");
+    expect(runner.ctx?.workRoot).toBe("/home/ana/.gromacs-wizard");
     expect(runner.ctx?.onEvent).toBe(onEvent);
     expect(runner.ctx?.signal).toBeUndefined();
     expect(await runner.ctx?.deps.availableMemory()).toBe(8 * GiB);
@@ -145,11 +145,11 @@ describe("install", () => {
   });
 
   it("reaches a WSL working folder through its Windows UNC path and passes the abort signal", async () => {
-    const base = await probeSession({ workRoot: "/home/ana/.mdsimples" });
+    const base = await probeSession({ workRoot: "/home/ana/.gromacs-wizard" });
     const s = { ...base, target: { kind: "wsl", distro: "Ubuntu" } as const };
     const ac = new AbortController();
     await install(makePlan(s, { features: s.defaults, method: "source" }), s, { onEvent: () => {}, signal: ac.signal });
-    expect(runner.ctx?.workRoot).toBe("\\\\wsl.localhost\\Ubuntu\\home\\ana\\.mdsimples");
+    expect(runner.ctx?.workRoot).toBe("\\\\wsl.localhost\\Ubuntu\\home\\ana\\.gromacs-wizard");
     expect(runner.ctx?.signal).toBe(ac.signal);
   });
 });

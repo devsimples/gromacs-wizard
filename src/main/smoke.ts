@@ -4,8 +4,8 @@
 //
 // Optional, slower parts:
 //   GW_UI_SMOKE_AI=1       asks the assistant one real question through the local Claude Code
-//   GW_UI_SMOKE_INSTALL=1  runs a real installation to the end (set MDS_INSTALL_ROOT and
-//                          MDS_WORK_ROOT to throwaway folders first)
+//   GW_UI_SMOKE_INSTALL=1  runs a real installation to the end (set GW_INSTALL_ROOT and
+//                          GW_WORK_ROOT to throwaway folders first)
 
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -96,7 +96,7 @@ async function tour(win: BrowserWindow, outDir: string): Promise<void> {
   );
 
   // Start from "no consent yet", so the tour also covers the first-question path.
-  await js(`localStorage.removeItem("mdsimples-ai-consent")`);
+  await js(`localStorage.removeItem("gromacs-wizard-ai-consent")`);
   await click("Ask the AI");
   await waitFor(".ai-panel");
   await sleep(1500);

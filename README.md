@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/logo.png" alt="MD Simples" width="120">
+  <img src="assets/logo.png" alt="gromacs-wizard" width="120">
 </p>
 
-<h1 align="center">MD Simples</h1>
+<h1 align="center">gromacs-wizard</h1>
 
 <p align="center">
   Visual, step-by-step installer that checks your machine, builds GROMACS for it, and verifies the build with the official tests.
@@ -14,15 +14,11 @@
   <img alt="Status: Alpha" src="https://img.shields.io/badge/status-alpha-de9d16">
 </p>
 
-<p align="center">
-  Powered by <a href="https://devsimples.com.br/">DevSimples</a>
-</p>
-
 ---
 
 Installing [GROMACS](https://www.gromacs.org/) well is a project of its own. You pick a SIMD level, a GPU backend, MPI or thread-MPI, single or double precision, then fight CMake, compilers and missing libraries, and you rarely know whether the result is the fastest build your hardware can run.
 
-MD Simples does that work for you, in a desktop window. It inspects the computer, recommends the right options, shows the exact plan, and then downloads, builds, tests and installs GROMACS in your home folder.
+gromacs-wizard does that work for you, in a desktop window. It inspects the computer, recommends the right options, shows the exact plan, and then downloads, builds, tests and installs GROMACS in your home folder.
 
 - **Checks before it asks.** CPU, SIMD, GPU, memory, disk and compilers are inspected first; each item is green, yellow or red.
 - **Defaults tuned for your machine.** Features that do not fit your hardware are turned off and explain why.
@@ -33,9 +29,9 @@ MD Simples does that work for you, in a desktop window. It inspects the computer
 - **Same engine on the command line.** Probe, plan, install and ask without opening the window.
 
 > [!NOTE]
-> MD Simples is in alpha. A full source build has been verified on macOS (Apple Silicon). Linux, Windows (WSL2) and GPU builds are implemented but not yet verified on real hardware; see [Status](#status).
+> gromacs-wizard is in alpha. A full source build has been verified on macOS (Apple Silicon). Linux, Windows (WSL2) and GPU builds are implemented but not yet verified on real hardware; see [Status](#status).
 
-![MD Simples: plan summary with the assistant panel](docs/screenshots/07-assistant.png)
+![gromacs-wizard: plan summary with the assistant panel](docs/screenshots/07-assistant.png)
 
 ## How it works
 
@@ -157,7 +153,7 @@ Details and the reasons behind these choices: [.ADR/0003](.ADR/0003-local-claude
 | What | Where |
 |---|---|
 | GROMACS | `~/gromacs/<version>-<variant>` (for example `~/gromacs/2026.4-cuda`) |
-| Downloads, builds, logs, private toolchain | `~/.mdsimples/` |
+| Downloads, builds, logs, private toolchain | `~/.gromacs-wizard/` |
 | Homebrew installs | wherever Homebrew installs packages |
 
 On Windows, everything happens inside WSL2.
@@ -195,7 +191,7 @@ The UI tour has two optional, slower parts, used to produce the screenshots abov
 ```bash
 npm run build
 GW_UI_SMOKE=out/ui-smoke GW_UI_SMOKE_AI=1 npx electron-vite preview        # also asks your Claude Code one question
-MDS_INSTALL_ROOT=/tmp/mds/gromacs MDS_WORK_ROOT=/tmp/mds/work \
+GW_INSTALL_ROOT=/tmp/gw/gromacs GW_WORK_ROOT=/tmp/gw/work \
   GW_UI_SMOKE=out/ui-smoke GW_UI_SMOKE_INSTALL=1 npx electron-vite preview # also runs a real installation
 ```
 

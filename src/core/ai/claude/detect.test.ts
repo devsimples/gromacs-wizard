@@ -21,7 +21,7 @@ function script(path: string, body: string) {
 /** A login shell whose PATH is the stand-in bin folder plus the system folders. */
 function fakeShell(path = `${bin}:/usr/bin:/bin`) {
   const shell = join(root, "login-shell");
-  script(shell, `printf '__MDS_BEGIN__%s__MDS_END__' '${path}'`);
+  script(shell, `printf '__GW_BEGIN__%s__GW_END__' '${path}'`);
   vi.stubEnv("SHELL", shell);
 }
 
@@ -32,7 +32,7 @@ function fakeClaude(versionOutput: string, exitCode = 0) {
 beforeEach(async () => {
   vi.resetModules();
   detect = await import("./detect.js");
-  root = mkdtempSync(join(tmpdir(), "mds-detect-"));
+  root = mkdtempSync(join(tmpdir(), "gw-detect-"));
   bin = join(root, "bin");
   mkdirSync(bin);
   mkdirSync(join(root, "home"));

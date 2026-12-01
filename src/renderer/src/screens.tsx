@@ -34,7 +34,7 @@ function Why({ aiEnabled, askAi, question }: { aiEnabled: boolean; askAi: (q: st
 export function WelcomeScreen({ state, update }: ScreenProps) {
   return (
     <section className="welcome">
-      <img className="hero" src="./logo.png" alt="MD Simples mascot" />
+      <img className="hero" src="./logo.png" alt="GROMACS Wizard mascot" />
       <h1>Let's install GROMACS</h1>
       <p className="lead">
         This installer checks your computer, asks what you need and installs GROMACS the right way for your machine,

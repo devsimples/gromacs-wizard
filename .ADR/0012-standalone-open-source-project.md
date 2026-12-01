@@ -1,4 +1,4 @@
-# 0012. MD Simples is a standalone open-source project under Apache-2.0
+# 0012. gromacs-wizard is a standalone open-source project under Apache-2.0
 
 - Status: Accepted
 - Date: 2026-11-30
@@ -6,7 +6,7 @@
 
 ## Context
 
-MD Simples installs GROMACS on the user's own computer. It is useful on its own to students, teachers and researchers, and it benefits from outside review and contributions: new platforms, GPUs and GROMACS versions are easier to cover with a community.
+gromacs-wizard installs GROMACS on the user's own computer. It is useful on its own to students, teachers and researchers, and it benefits from outside review and contributions: new platforms, GPUs and GROMACS versions are easier to cover with a community.
 
 ## Decision
 

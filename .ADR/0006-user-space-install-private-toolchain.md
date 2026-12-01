@@ -10,8 +10,8 @@ Typical blockers when building GROMACS: an old compiler, a missing or old CMake 
 
 ## Decision
 
-- GROMACS installs into `~/gromacs/<version>-<variant>`. Working files go to `~/.mdsimples/`. Nothing needs `sudo`.
-- When the system toolchain is not good enough, the installer downloads `micromamba` into `~/.mdsimples/bin` and creates a private environment from conda-forge with `cmake`, `make`, `perl`, the C/C++ compilers and, on macOS, `llvm-openmp`, plus `openmpi` when MPI is chosen. Configure, build, test and install run inside it with `micromamba run`.
+- GROMACS installs into `~/gromacs/<version>-<variant>`. Working files go to `~/.gromacs-wizard/`. Nothing needs `sudo`.
+- When the system toolchain is not good enough, the installer downloads `micromamba` into `~/.gromacs-wizard/bin` and creates a private environment from conda-forge with `cmake`, `make`, `perl`, the C/C++ compilers and, on macOS, `llvm-openmp`, plus `openmpi` when MPI is chosen. Configure, build, test and install run inside it with `micromamba run`.
 - With CUDA, the system compiler is kept if it is good enough, because `nvcc` needs a compatible host compiler.
 - Three install methods, recommended by rules: build from source (default for capable machines and GPUs), conda-forge package, or Homebrew on macOS. Features that packages do not offer trigger a warning.
 - Variants get their own prefix and executable name (`gmx`, `gmx_mpi`, `gmx_d`), so they never overwrite each other or an existing GROMACS.

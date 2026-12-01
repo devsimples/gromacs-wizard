@@ -16,13 +16,13 @@ let host: typeof import("./host.js");
 beforeEach(async () => {
   vi.resetModules();
   host = await import("./host.js");
-  root = mkdtempSync(join(tmpdir(), "mds-host-"));
+  root = mkdtempSync(join(tmpdir(), "gw-host-"));
 });
 
 /** A login shell that reports this PATH. */
 function fakeLoginShell(path: string) {
   const shell = join(root, "login-shell");
-  writeFileSync(shell, `#!/bin/sh\nprintf '__MDS_BEGIN__%s__MDS_END__' '${path}'\n`);
+  writeFileSync(shell, `#!/bin/sh\nprintf '__GW_BEGIN__%s__GW_END__' '${path}'\n`);
   chmodSync(shell, 0o755);
   vi.stubEnv("SHELL", shell);
 }
@@ -55,12 +55,12 @@ describe.runIf(posix)("execHost", () => {
   });
 
   it("runs with an explicit environment when given one", async () => {
-    const r = await host.execHost("sh", ["-c", 'printf "$MDS_X"'], { env: { PATH: "/usr/bin:/bin", MDS_X: "1" } });
+    const r = await host.execHost("sh", ["-c", 'printf "$GW_X"'], { env: { PATH: "/usr/bin:/bin", GW_X: "1" } });
     expect(r.stdout).toBe("1");
   });
 
   it("reports a missing program as code 127 instead of throwing", async () => {
-    expect(await host.execHost("mds-no-such-program", [])).toEqual({ code: 127, stdout: "" });
+    expect(await host.execHost("gw-no-such-program", [])).toEqual({ code: 127, stdout: "" });
   });
 
   it("stops a command that runs past the timeout", async () => {

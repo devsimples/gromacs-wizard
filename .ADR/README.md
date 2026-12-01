@@ -1,4 +1,4 @@
-# Architecture Decision Records — MD Simples
+# Architecture Decision Records — gromacs-wizard
 
 Each file records one architecture decision: the context, what was decided, the alternatives that were rejected and the consequences.
 An accepted ADR is not edited to change the decision. To change it, write a new ADR that supersedes it and mark the old one as superseded.
@@ -17,10 +17,11 @@ An accepted ADR is not edited to change the decision. To change it, write a new 
 | [0008](0008-download-integrity.md) | Download integrity: official HTTPS sources plus the published md5 | Accepted |
 | [0009](0009-windows-through-wsl2.md) | Windows is supported only through WSL2 | Accepted |
 | [0010](0010-requirements-per-version.md) | Minimum requirements come from each version's sources, not from constants | Accepted |
-| [0011](0011-name-md-simples-powered-by-devsimples.md) | The product is called MD Simples, powered by DevSimples | Accepted |
-| [0012](0012-standalone-open-source-project.md) | MD Simples is a standalone open-source project under Apache-2.0 | Accepted |
+| [0011](0011-name-md-simples-powered-by-devsimples.md) | The product is called MD Simples, powered by DevSimples | Superseded by 0015 |
+| [0012](0012-standalone-open-source-project.md) | gromacs-wizard is a standalone open-source project under Apache-2.0 | Accepted |
 | [0013](0013-testing-strategy.md) | Testing: real command outputs, fakes only at boundaries, a real end-to-end build, an automated UI tour | Accepted |
 | [0014](0014-code-quality-gates.md) | Code quality gates: Biome, knip, a coverage floor and renderer component tests | Accepted |
+| [0015](0015-name-gromacs-wizard.md) | The product is called gromacs-wizard, with no "Powered by" credit | Accepted |
 
 ## Template
 

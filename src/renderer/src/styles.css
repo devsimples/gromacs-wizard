@@ -658,18 +658,6 @@ small {
   flex: 1;
 }
 
-.powered {
-  color: #fff;
-  opacity: 0.7;
-  font-size: 12px;
-  text-decoration: none;
-  text-align: center;
-  padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
-}
-.powered:hover {
-  opacity: 1;
-}
 .ai-status {
   padding: 8px 14px;
   border-bottom: 1px solid var(--line);

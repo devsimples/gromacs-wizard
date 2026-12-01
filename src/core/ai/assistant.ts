@@ -12,7 +12,7 @@ import {
   validateProposal,
 } from "./tools.js";
 
-export const SYSTEM_PROMPT = `You are the assistant inside MD Simples, a visual installer for GROMACS made by DevSimples.
+export const SYSTEM_PROMPT = `You are the assistant inside GROMACS Wizard, a visual installer for GROMACS.
 You explain and diagnose for students and researchers who are not system administrators. Answer in English, briefly and plainly.
 
 Rules:
@@ -101,7 +101,7 @@ export async function ask(o: AskOptions): Promise<AskOutcome> {
       mode: o.session.started ? "resume" : "start",
       jsonSchema: ANSWER_SCHEMA,
       appendSystemPrompt: SYSTEM_PROMPT,
-      name: "MD Simples assistant",
+      name: "GROMACS Wizard assistant",
     },
     buildTurnPrompt(o.ctx, o.question, o.screen),
     { cwd: o.cwd, ...(o.signal ? { signal: o.signal } : {}) },
