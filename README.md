@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-8143ec"></a>
-  <img alt="Platform: macOS" src="https://img.shields.io/badge/platform-macOS-121721">
+  <img alt="Platforms: macOS, Linux, Windows" src="https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-121721">
   <img alt="Status: Alpha" src="https://img.shields.io/badge/status-alpha-de9d16">
 </p>
 
@@ -55,7 +55,7 @@ flowchart LR
 
 ## Requirements
 
-- macOS (verified on Apple Silicon). Linux and Windows with WSL2 are supported by the code but not yet verified.
+- macOS, Linux or Windows. On Windows, GROMACS is installed inside WSL2 (the installer checks for it and shows how to enable it). So far a full build has been verified on macOS (Apple Silicon); see [Status](#status).
 - [Node.js](https://nodejs.org/) 22 or newer.
 - About 6 GB of free disk space (12 GB for GPU builds) and an internet connection.
 - Optional: [Claude Code](https://claude.com/code), installed and logged in, for the AI assistant.
