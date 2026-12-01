@@ -11,6 +11,7 @@ import type {
   VersionRequirements,
 } from "../types.js";
 import { atLeast } from "../version.js";
+import { FEATURE_LABELS, featureAvailability } from "./features.js";
 import { chooseGpuBackend, type GpuDecision } from "./gpu.js";
 import { buildJobs } from "./jobs.js";
 import { recommendMethod, SOURCE_ONLY } from "./method.js";
@@ -22,16 +23,27 @@ const { join, dirname } = posix;
  * Builds the installation plan. Pure function: same input, same plan.
  * The AI never replaces this function; it only proposes patches that go through `validatePatch`.
  */
-export function decide(m: MachineReport, choices: Choices, req: VersionRequirements, paths: Paths): Plan {
-  const f = choices.features;
-  const method: InstallMethod = choices.method ?? recommendMethod(m, f, req).method;
+export function decide(m: MachineReport, input: Choices, req: VersionRequirements, paths: Paths): Plan {
+  const warnings: string[] = [];
+  const method: InstallMethod = input.method ?? recommendMethod(m, input.features, req).method;
+  // Availability describes a build from source on this machine. The UI only offers available
+  // features, but the CLI (--enable) and AI proposals can ask for any of them.
+  const features = { ...input.features };
+  if (method === "source") {
+    for (const a of featureAvailability(m, req)) {
+      if (a.available || !features[a.id]) continue;
+      features[a.id] = false;
+      warnings.push(`${FEATURE_LABELS[a.id].title} is not available: ${a.reason ?? "unknown reason"}`);
+    }
+  }
+  const choices: Choices = { ...input, features };
+  const f = features;
   const gpu: GpuDecision = f.gpu === false ? {} : chooseGpuBackend(m, req);
   const backend = gpu.backend;
   const variant = [backend ? backend.toLowerCase() : "cpu", f.mpi && "mpi", f.double && "double"]
     .filter(Boolean)
     .join("-");
   const binary = `gmx${f.mpi ? "_mpi" : ""}${f.double ? "_d" : ""}`;
-  const warnings: string[] = [];
   if (gpu.warning) warnings.push(gpu.warning);
   if (f.double) warnings.push("Double precision makes simulations much slower.");
 

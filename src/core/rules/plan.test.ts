@@ -112,6 +112,14 @@ describe("decide (build from source)", () => {
     expect(p.warnings.join(" ")).toMatch(/AVX-512/);
   });
 
+  it("does not build features that are unavailable on this machine, and says why", () => {
+    // The UI never offers them, but the CLI (--enable) and AI proposals can still ask for them.
+    const p = plan(machine(), { features: { plumed: true, gmxapi: true } });
+    expect(p.cmakeOptions).toMatchObject({ GMX_USE_PLUMED: "OFF", GMX_PYTHON_PACKAGE: "OFF" });
+    expect(p.warnings.join(" ")).toMatch(/PLUMED is not available/);
+    expect(p.warnings.join(" ")).toMatch(/gmxapi\) is not available/);
+  });
+
   it("explains how to activate it in a new terminal", () => {
     expect(plan(machine()).activation).toBe("source /home/ana/gromacs/2026.4-cpu/bin/GMXRC");
   });
@@ -155,8 +163,9 @@ describe("decide (binaries)", () => {
   });
 
   it("warns when chosen features are not in the ready-made package", () => {
-    const p = plan(machine(), { method: "conda", features: { plumed: true, h5md: true } });
-    expect(p.warnings.join(" ")).toMatch(/plumed.*h5md|h5md.*plumed/);
+    const m = machine({ toolchain: { hdf5: { version: "1.14.3" }, hwloc: { version: "2.10.0" } } });
+    const p = plan(m, { method: "conda", features: { hwloc: true, h5md: true } });
+    expect(p.warnings.join(" ")).toMatch(/h5md.*hwloc|hwloc.*h5md/);
   });
 
   it("always sends app-controlled options explicitly, so turning a feature off on a retry takes effect", () => {
