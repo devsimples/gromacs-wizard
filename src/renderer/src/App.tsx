@@ -211,7 +211,7 @@ export function App() {
           ))}
         </ol>
         {state.aiEnabled && (
-          <button className="ai-toggle" onClick={() => setAiOpen((o) => !o)}>
+          <button type="button" className="ai-toggle" onClick={() => setAiOpen((o) => !o)}>
             {aiOpen ? "Close assistant" : "Ask the AI"}
           </button>
         )}
@@ -233,16 +233,16 @@ export function App() {
           {screen === 8 && <DoneScreen {...props} />}
         </div>
         <footer className="nav">
-          <button className="secondary" onClick={back} disabled={screen === 0 || state.installing}>
+          <button type="button" className="secondary" onClick={back} disabled={screen === 0 || state.installing}>
             Back
           </button>
           {screen < SCREENS.length - 1 && (
-            <button className="primary" onClick={next} disabled={!canNext}>
+            <button type="button" className="primary" onClick={next} disabled={!canNext}>
               {screen === 5 ? "Install" : screen === 7 ? "Finish" : "Next"}
             </button>
           )}
           {screen === SCREENS.length - 1 && (
-            <button className="primary" onClick={() => window.close()}>
+            <button type="button" className="primary" onClick={() => window.close()}>
               Close
             </button>
           )}

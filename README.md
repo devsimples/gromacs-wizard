@@ -180,10 +180,14 @@ gmx --version
 ## Development
 
 ```bash
-npm test             # unit and integration tests (Vitest + fast-check)
-npm run typecheck    # TypeScript
-npm run ui-smoke     # automated UI tour; screenshots in out/ui-smoke/
-npm run dist         # package with electron-builder (.dmg / .exe / AppImage)
+npm test               # unit, integration and UI component tests (Vitest, fast-check, Testing Library)
+npm run test:coverage  # the same, failing below the coverage floor; HTML report in coverage/
+npm run typecheck      # TypeScript
+npm run check          # Biome: lint, formatting and import order (npm run check:fix to apply fixes)
+npm run knip           # unused files, exports and dependencies
+npm run verify         # all of the above, as CI runs them
+npm run ui-smoke       # automated UI tour; screenshots in out/ui-smoke/
+npm run dist           # package with electron-builder (.dmg / .exe / AppImage)
 ```
 
 The UI tour has two optional, slower parts, used to produce the screenshots above:

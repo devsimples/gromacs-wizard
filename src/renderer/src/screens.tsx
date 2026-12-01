@@ -24,7 +24,7 @@ const ICON: Record<CheckItem["level"], string> = { green: "✔", yellow: "!", re
 function Why({ aiEnabled, askAi, question }: { aiEnabled: boolean; askAi: (q: string) => void; question: string }) {
   if (!aiEnabled) return null;
   return (
-    <button className="why" title="Ask the AI" onClick={() => askAi(question)}>
+    <button type="button" className="why" title="Ask the AI" onClick={() => askAi(question)}>
       Why?
     </button>
   );
@@ -118,7 +118,7 @@ export function CheckScreen({ state, askAi, aiEnabled, onRecheck }: ScreenProps 
         ))}
       </ul>
       <div className="row">
-        <button className="secondary" onClick={onRecheck}>Check again</button>
+        <button type="button" className="secondary" onClick={onRecheck}>Check again</button>
         {!s.canProceed && <span className="blocking">Fix the items marked ✖ to continue.</span>}
       </div>
     </section>
@@ -172,12 +172,13 @@ const METHOD_TEXT: Record<InstallMethod, { title: string; text: string }> = {
 export function MethodScreen({ state, update }: ScreenProps) {
   const s = state.session;
   const [rec, setRec] = useState(s?.recommendation);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: recommends again only when the features change.
   useEffect(() => {
     void window.api.recommend(state.features).then((r) => {
       setRec(r);
       if (!state.method) update({ method: r.method });
     });
-  }, [state.features]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [state.features]);
   if (!s) return null;
   const methods: InstallMethod[] = [
     "source",
@@ -219,7 +220,7 @@ export function MethodScreen({ state, update }: ScreenProps) {
           Installation folder
           <div className="row">
             <input value={state.installRoot} onChange={(e) => update({ installRoot: e.target.value })} />
-            {s.target.kind === "host" && <button className="secondary" onClick={() => void choose()}>Choose…</button>}
+            {s.target.kind === "host" && <button type="button" className="secondary" onClick={() => void choose()}>Choose…</button>}
           </div>
         </label>
       </div>
@@ -280,10 +281,10 @@ export function SummaryScreen({ state, update, askAi, aiEnabled }: ScreenProps) 
     <section>
       <h1>Plan summary</h1>
       <div className="tabs">
-        <button className={tab === "summary" ? "active" : ""} onClick={() => setTab("summary")}>Summary</button>
-        <button className={tab === "commands" ? "active" : ""} onClick={() => setTab("commands")}>Commands</button>
+        <button type="button" className={tab === "summary" ? "active" : ""} onClick={() => setTab("summary")}>Summary</button>
+        <button type="button" className={tab === "commands" ? "active" : ""} onClick={() => setTab("commands")}>Commands</button>
         {aiEnabled && (
-          <button className="why" onClick={() => askAi("Review this plan for my machine. Is there anything you would change?")}>
+          <button type="button" className="why" onClick={() => askAi("Review this plan for my machine. Is there anything you would change?")}>
             Ask the AI about this plan
           </button>
         )}
@@ -326,6 +327,7 @@ export function InstallScreen({ state }: ScreenProps) {
   const p = state.plan;
   const [showLog, setShowLog] = useState(false);
   const logRef = useRef<HTMLPreElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: follows the log as lines arrive or when it opens.
   useEffect(() => {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
   }, [state.log, showLog]);
@@ -355,8 +357,8 @@ export function InstallScreen({ state }: ScreenProps) {
         })}
       </ul>
       <div className="row">
-        {state.installing && <button className="secondary" onClick={() => void window.api.cancelInstall()}>Cancel</button>}
-        <button className="link" onClick={() => setShowLog((v) => !v)}>{showLog ? "Hide log" : "Show log"}</button>
+        {state.installing && <button type="button" className="secondary" onClick={() => void window.api.cancelInstall()}>Cancel</button>}
+        <button type="button" className="link" onClick={() => setShowLog((v) => !v)}>{showLog ? "Hide log" : "Show log"}</button>
       </div>
       {showLog && <pre ref={logRef} className="log">{state.log.slice(-400).join("\n")}</pre>}
     </section>
@@ -386,7 +388,7 @@ export function TestsScreen({ state, askAi, aiEnabled, onRetry, onEdit }: Screen
       <section>
         <h1>Installation cancelled</h1>
         <p className="lead">Finished steps are kept. When you try again, the installer continues where it stopped.</p>
-        <div className="row"><button className="primary" onClick={onRetry}>Continue the installation</button></div>
+        <div className="row"><button type="button" className="primary" onClick={onRetry}>Continue the installation</button></div>
       </section>
     );
   }
@@ -404,16 +406,16 @@ export function TestsScreen({ state, askAi, aiEnabled, onRetry, onEdit }: Screen
       <p className="muted">Full log: {o.logFile}</p>
       <div className="row">
         {aiEnabled && (
-          <button
+          <button type="button"
             className="primary"
             onClick={() => askAi(`The installation failed at step "${o.failedStep}". Diagnose the cause from the log and suggest a fix.`)}
           >
             Diagnose with AI
           </button>
         )}
-        <button className="secondary" onClick={() => void copy()}>{copied ? "Report copied" : "Copy report for the forum"}</button>
-        <button className="secondary" onClick={onEdit}>Change the plan</button>
-        <button className="secondary" onClick={onRetry}>Try again</button>
+        <button type="button" className="secondary" onClick={() => void copy()}>{copied ? "Report copied" : "Copy report for the forum"}</button>
+        <button type="button" className="secondary" onClick={onEdit}>Change the plan</button>
+        <button type="button" className="secondary" onClick={onRetry}>Try again</button>
       </div>
       <p className="muted">
         The report does not include your user name, computer name or personal paths. Official forum:{" "}
@@ -439,9 +441,9 @@ export function DoneScreen({ state }: ScreenProps) {
       <p className="lead">To use it in a new terminal:</p>
       <pre className="commands">{p.activation}{"\n"}{p.binary} --version</pre>
       <div className="row">
-        <button className="secondary" onClick={() => void navigator.clipboard.writeText(p.activation)}>Copy</button>
+        <button type="button" className="secondary" onClick={() => void navigator.clipboard.writeText(p.activation)}>Copy</button>
         {(p.activation.startsWith("source") || p.activation.startsWith("export")) && (
-          <button className="secondary" onClick={() => void add()}>Activate automatically in every terminal</button>
+          <button type="button" className="secondary" onClick={() => void add()}>Activate automatically in every terminal</button>
         )}
       </div>
       {msg && <p className="muted">{msg}</p>}
@@ -456,7 +458,7 @@ export function DoneScreen({ state }: ScreenProps) {
       <details className="advanced">
         <summary>Installation profile (JSON)</summary>
         <pre className="commands">{profile}</pre>
-        <button className="secondary" onClick={() => void navigator.clipboard.writeText(profile)}>Copy profile</button>
+        <button type="button" className="secondary" onClick={() => void navigator.clipboard.writeText(profile)}>Copy profile</button>
       </details>
     </section>
   );
@@ -485,7 +487,7 @@ function ErrorBox({ title, message, action }: { title: string; message: string; 
     <div className="error-box">
       <strong>{title}</strong>
       <p>{message}</p>
-      {action && <button className="secondary" onClick={action}>Try again</button>}
+      {action && <button type="button" className="secondary" onClick={action}>Try again</button>}
     </div>
   );
 }

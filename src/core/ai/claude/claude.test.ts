@@ -38,7 +38,7 @@ describe("buildClaudeArgs", () => {
 describe("JsonLineSplitter", () => {
   it("returns the same events however the stream is chunked", () => {
     const events = [{ type: "system", subtype: "init" }, { type: "result", subtype: "success" }];
-    const text = events.map((e) => JSON.stringify(e)).join("\n") + "\n";
+    const text = `${events.map((e) => JSON.stringify(e)).join("\n")}\n`;
     fc.assert(
       fc.property(fc.array(fc.integer({ min: 1, max: text.length }), { maxLength: 6 }), (cuts) => {
         const s = new JsonLineSplitter();

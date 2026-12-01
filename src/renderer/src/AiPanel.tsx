@@ -32,7 +32,7 @@ export function ClaudeStatus() {
   return (
     <div className="claude-missing">
       <small className="reason">{status.reason}</small>
-      <button className="link" onClick={check}>Check again</button>
+      <button type="button" className="link" onClick={check}>Check again</button>
     </div>
   );
 }
@@ -56,7 +56,7 @@ export function AiPanel(props: {
       window.api.ai.onEvent((e) => {
         setMessages((ms) => {
           const last = ms[ms.length - 1];
-          if (!last || last.role !== "assistant") return ms;
+          if (last?.role !== "assistant") return ms;
           const reply: Msg =
             e.type === "answer"
               ? {
@@ -75,6 +75,7 @@ export function AiPanel(props: {
 
   // Block body on purpose: scrollIntoView returns a Promise in recent Chromium, and React would
   // treat a returned value as the effect's cleanup function and crash the whole UI.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scrolls whenever a message arrives.
   useEffect(() => {
     void endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
@@ -94,12 +95,13 @@ export function AiPanel(props: {
     dispatch(q);
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs only when the wizard hands over a new question.
   useEffect(() => {
     if (props.pendingQuestion) {
       send(props.pendingQuestion);
       props.onConsumed();
     }
-  }, [props.pendingQuestion]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [props.pendingQuestion]);
 
   const accept = () => {
     localStorage.setItem(CONSENT_KEY, "yes");
@@ -115,8 +117,8 @@ export function AiPanel(props: {
       <header>
         <strong>Assistant (Claude)</strong>
         <div>
-          <button className="link" onClick={() => { void window.api.ai.reset(); setMessages([]); }}>New conversation</button>
-          <button className="link" onClick={props.onClose} aria-label="Close">✕</button>
+          <button type="button" className="link" onClick={() => { void window.api.ai.reset(); setMessages([]); }}>New conversation</button>
+          <button type="button" className="link" onClick={props.onClose} aria-label="Close">✕</button>
         </div>
       </header>
       <div className="ai-status"><ClaudeStatus /></div>
@@ -131,7 +133,7 @@ export function AiPanel(props: {
             <li>your question.</li>
           </ul>
           <p>Before sending, the installer removes your user name, computer name, home folder paths and API keys. Usage counts against your Claude account.</p>
-          <button className="primary" onClick={accept}>Got it, send</button>
+          <button type="button" className="primary" onClick={accept}>Got it, send</button>
         </div>
       )}
 
@@ -140,6 +142,7 @@ export function AiPanel(props: {
           <p className="muted">Ask anything about the installation. For example: “Do I need MPI?” or “Why build from source instead of using the package?”</p>
         )}
         {messages.map((m, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: messages are only appended, or the last one replaced.
           <div key={i} className={`msg ${m.role}`}>
             {m.pending && <p className="muted">Thinking…</p>}
             {m.text && <p>{m.text}</p>}
@@ -152,7 +155,7 @@ export function AiPanel(props: {
                 <strong>Suggested change</strong>
                 <p>{m.proposal.rationale}</p>
                 <pre>{JSON.stringify({ features: m.proposal.features, overrides: m.proposal.overrides, jobs: m.proposal.jobs, method: m.proposal.method }, null, 1)}</pre>
-                <button className="primary" onClick={() => m.proposal && props.onApply(m.proposal)}>Apply and review the plan</button>
+                <button type="button" className="primary" onClick={() => m.proposal && props.onApply(m.proposal)}>Apply and review the plan</button>
               </div>
             )}
           </div>
@@ -169,7 +172,7 @@ export function AiPanel(props: {
         }}
       >
         <input value={input} disabled={busy} placeholder="Your question…" onChange={(e) => setInput(e.target.value)} />
-        <button className="primary" disabled={busy || !input.trim()}>Send</button>
+        <button type="submit" className="primary" disabled={busy || !input.trim()}>Send</button>
       </form>
     </aside>
   );

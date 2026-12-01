@@ -85,6 +85,7 @@ export function parseOsRelease(text: string): string | undefined {
 /** `wsl.exe -l -q` writes UTF-16LE; read as latin1, every character is followed by NUL. */
 export function parseWslList(raw: string): string[] {
   return raw
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: wsl.exe prints UTF-16LE; dropping NULs decodes it.
     .replace(/\u0000/g, "")
     .split(/\r?\n/)
     .map((s) => s.trim())
