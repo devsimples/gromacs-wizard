@@ -81,7 +81,7 @@ After accepting the licenses, the installer inspects your computer. Every item i
 
 ### 3. Features
 
-GPU, MPI, double precision, PLUMED and more. Defaults are tuned for your machine, and unavailable features explain why.
+GPU, MPI, double precision, Colvars and more. Defaults are tuned for your machine, and unavailable features explain why (PLUMED and the gmxapi Python package are listed but not automated yet).
 
 ![Features](docs/screenshots/03-features.png)
 

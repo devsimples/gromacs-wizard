@@ -34,6 +34,18 @@ describe("featureAvailability", () => {
     expect(feat(machine(), "regressionTests")).toMatchObject({ available: true, defaultOn: true });
   });
 
+  it("marks PLUMED unavailable, with the reason, until the installer sets up the PLUMED library", () => {
+    const f = feat(machine(), "plumed");
+    expect(f).toMatchObject({ available: false, defaultOn: false });
+    expect(f?.reason).toMatch(/PLUMED library/);
+  });
+
+  it("marks gmxapi unavailable even with Python, until the installer installs the package", () => {
+    const f = feat(machine({ toolchain: { python: { version: "3.12.3" } } }), "gmxapi");
+    expect(f).toMatchObject({ available: false, defaultOn: false });
+    expect(f?.reason).toMatch(/gmxapi package/);
+  });
+
   it("keeps double precision available but off", () => {
     expect(feat(machine(), "double")).toMatchObject({ available: true, defaultOn: false });
   });

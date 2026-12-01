@@ -50,7 +50,13 @@ export function featureAvailability(m: MachineReport, req: VersionRequirements):
       defaultOn: false,
       reason: "Slower; GROMACS recommends mixed precision in most cases.",
     },
-    { id: "plumed", available: true, defaultOn: false },
+    {
+      id: "plumed",
+      available: false,
+      defaultOn: false,
+      reason:
+        "Not automated yet: GROMACS only builds the PLUMED interface, and the installer does not set up the PLUMED library it needs to run.",
+    },
     { id: "colvars", available: true, defaultOn: true },
     hdf5Ok
       ? { id: "h5md", available: true, defaultOn: false }
@@ -77,9 +83,12 @@ export function featureAvailability(m: MachineReport, req: VersionRequirements):
           reason: "No network access to download the tests.",
         }
       : { id: "regressionTests", available: true, defaultOn: true },
-    t.python
-      ? { id: "gmxapi", available: true, defaultOn: false }
-      : { id: "gmxapi", available: false, defaultOn: false, reason: "Python not found." },
+    {
+      id: "gmxapi",
+      available: false,
+      defaultOn: false,
+      reason: "Not automated yet: the installer does not install the gmxapi package into a Python environment.",
+    },
   ];
 }
 

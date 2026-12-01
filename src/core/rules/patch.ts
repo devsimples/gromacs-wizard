@@ -33,7 +33,6 @@ export const ALLOWED_OVERRIDES: Record<string, RegExp> = {
   GMX_USE_COLVARS: /^(internal|none)$/,
   GMX_GPU_NB_CLUSTER_SIZE: /^(4|8)$/,
   GMX_HWLOC: ON_OFF,
-  GMX_USE_PLUMED: ON_OFF,
   GMX_BUILD_OWN_FFTW: ON_OFF,
   GMX_OPENMP: ON_OFF,
 };

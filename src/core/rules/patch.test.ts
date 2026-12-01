@@ -28,6 +28,10 @@ describe("validatePatch", () => {
     expect(validatePatch({ features: { telemetry: true } as never }, m).ok).toBe(false);
   });
 
+  it("refuses turning on the PLUMED interface as a raw CMake option", () => {
+    expect(validatePatch({ overrides: { GMX_USE_PLUMED: "ON" } }, m).ok).toBe(false);
+  });
+
   it("refuses MPI, double precision and GPU as raw CMake overrides and points to the feature instead", () => {
     for (const key of ["GMX_MPI", "GMX_DOUBLE", "GMX_GPU"]) {
       const r = validatePatch({ overrides: { [key]: "ON" } }, m);
