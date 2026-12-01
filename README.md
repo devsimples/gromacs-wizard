@@ -1,16 +1,66 @@
-# MD Simples — GROMACS installer
+<p align="center">
+  <img src="assets/logo.png" alt="MD Simples" width="120">
+</p>
 
-Powered by [DevSimples](https://devsimples.com.br/).
+<h1 align="center">MD Simples</h1>
 
-<img src="assets/logo.png" alt="MD Simples mascot" width="160">
+<p align="center">
+  Visual, step-by-step installer that checks your machine, builds GROMACS for it, and verifies the build with the official tests.
+</p>
 
-MD Simples is a visual, step-by-step installer for [GROMACS](https://www.gromacs.org/). It checks your computer, asks which features you need, shows you the exact plan, and then downloads, builds, tests and installs GROMACS in your home folder. An optional AI assistant explains the choices and helps you read errors, using the Claude Code you already have installed. It never asks for an API key and never runs anything by itself.
+<p align="center">
+  <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-8143ec"></a>
+  <img alt="Platform: macOS" src="https://img.shields.io/badge/platform-macOS-121721">
+  <img alt="Status: Alpha" src="https://img.shields.io/badge/status-alpha-de9d16">
+</p>
+
+<p align="center">
+  Powered by <a href="https://devsimples.com.br/">DevSimples</a>
+</p>
+
+---
+
+Installing [GROMACS](https://www.gromacs.org/) well is a project of its own. You pick a SIMD level, a GPU backend, MPI or thread-MPI, single or double precision, then fight CMake, compilers and missing libraries, and you rarely know whether the result is the fastest build your hardware can run.
+
+MD Simples does that work for you, in a desktop window. It inspects the computer, recommends the right options, shows the exact plan, and then downloads, builds, tests and installs GROMACS in your home folder.
+
+- **Checks before it asks.** CPU, SIMD, GPU, memory, disk and compilers are inspected first; each item is green, yellow or red.
+- **Defaults tuned for your machine.** Features that do not fit your hardware are turned off and explain why.
+- **Nothing runs unseen.** The plan lists every exact command, and nothing starts until you tick *I have reviewed the plan*.
+- **No administrator password.** Everything goes into your home folder, with a private toolchain when one is missing.
+- **Tested before it says done.** Source builds run the official GROMACS regression tests by default.
+- **Optional AI help on your own Claude Code.** No API key, and the assistant cannot run anything on your machine.
+- **Same engine on the command line.** Probe, plan, install and ask without opening the window.
+
+> [!NOTE]
+> MD Simples is in alpha. A full source build has been verified on macOS (Apple Silicon). Linux, Windows (WSL2) and GPU builds are implemented but not yet verified on real hardware; see [Status](#status).
 
 ![MD Simples: plan summary with the assistant panel](docs/screenshots/07-assistant.png)
 
-## Quick start
+## How it works
 
-You need [Node.js](https://nodejs.org/) 22 or newer.
+```mermaid
+flowchart LR
+  P[Probe<br/>CPU, GPU, memory,<br/>disk, compilers] --> R[Rules engine<br/>checks, features,<br/>method, plan]
+  R --> U[Review<br/>plan and exact<br/>commands]
+  U --> X[Runner<br/>download, md5,<br/>build, install]
+  X --> T[Tests<br/>official GROMACS<br/>regression tests]
+  A[Assistant<br/>your local Claude Code] -. suggestions .-> R
+```
+
+1. **Probe.** Reads the machine without changing anything.
+2. **Plan.** Deterministic rules turn what was found, plus your choices, into a plan. Assistant suggestions go through the same allowlist.
+3. **Install.** Commands run without a shell, at low priority, pausing when memory runs low.
+4. **Test.** The official regression tests (on by default for source builds) confirm the build before the installer reports success.
+
+## Requirements
+
+- macOS (verified on Apple Silicon). Linux and Windows with WSL2 are supported by the code but not yet verified.
+- [Node.js](https://nodejs.org/) 22 or newer.
+- About 6 GB of free disk space (12 GB for GPU builds) and an internet connection.
+- Optional: [Claude Code](https://claude.com/code), installed and logged in, for the AI assistant.
+
+## Quick start
 
 ```bash
 git clone https://github.com/devsimples/gromacs-wizard.git
