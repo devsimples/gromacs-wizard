@@ -111,10 +111,10 @@ export function App() {
     [update],
   );
 
-  // Entering the machine check screen starts the scan.
+  // Entering the machine check screen starts the scan. A failed scan waits for "Try again".
   useEffect(() => {
-    if (screen === 2 && !state.session && !state.probing) void runProbe();
-  }, [screen, state.session, state.probing, runProbe]);
+    if (screen === 2 && !state.session && !state.probing && !state.probeError) void runProbe();
+  }, [screen, state.session, state.probing, state.probeError, runProbe]);
 
   const buildPlan = useCallback(async () => {
     if (!state.method) return;
