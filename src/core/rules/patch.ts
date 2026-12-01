@@ -21,9 +21,11 @@ const ON_OFF = /^(ON|OFF)$/;
  * that could turn into a command.
  */
 export const ALLOWED_OVERRIDES: Record<string, RegExp> = {
+  // GMX_GPU, GMX_MPI and GMX_DOUBLE are not here on purpose: they are features, and they also
+  // decide the variant folder and the executable name (gmx, gmx_mpi, gmx_d). Changing them as raw
+  // options would make the final check look for the wrong executable after a full build.
   GMX_SIMD:
     /^(None|SSE2|SSE4\.1|AVX_128_FMA|AVX_256|AVX2_128|AVX2_256|AVX_512|ARM_NEON_ASIMD|ARM_SVE|IBM_VSX|Reference)$/,
-  GMX_GPU: /^(OFF|CUDA|OpenCL|SYCL|HIP)$/,
   GMX_FFT_LIBRARY: /^(fftw3|mkl|fftpack)$/,
   GMX_GPU_FFT_LIBRARY: /^(cuFFT|VkFFT|rocFFT|MKL|clFFT|BBFFT)$/,
   CMAKE_CUDA_ARCHITECTURES: /^(all|native|\d{2,3}(;\d{2,3})*)$/,
@@ -33,9 +35,14 @@ export const ALLOWED_OVERRIDES: Record<string, RegExp> = {
   GMX_HWLOC: ON_OFF,
   GMX_USE_PLUMED: ON_OFF,
   GMX_BUILD_OWN_FFTW: ON_OFF,
-  GMX_MPI: ON_OFF,
-  GMX_DOUBLE: ON_OFF,
   GMX_OPENMP: ON_OFF,
+};
+
+/** CMake options that belong to a feature, with the feature to use instead. */
+const FEATURE_OWNED: Record<string, string> = {
+  GMX_GPU: "GPU acceleration",
+  GMX_MPI: "MPI",
+  GMX_DOUBLE: "Double precision",
 };
 
 const FEATURES: FeatureId[] = [
@@ -48,7 +55,9 @@ export function validatePatch(patch: PlanPatch, m: MachineReport): PatchValidati
 
   for (const [key, value] of Object.entries(patch.overrides ?? {})) {
     const rule = ALLOWED_OVERRIDES[key];
-    if (!rule) errors.push(`The installer does not allow changing ${key}.`);
+    const owner = FEATURE_OWNED[key];
+    if (owner) errors.push(`${key} is controlled by the "${owner}" feature; turn that feature on or off instead.`);
+    else if (!rule) errors.push(`The installer does not allow changing ${key}.`);
     else if (typeof value !== "string" || !rule.test(value))
       errors.push(`Invalid value for ${key}: ${JSON.stringify(value)}.`);
   }

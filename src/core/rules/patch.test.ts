@@ -27,4 +27,13 @@ describe("validatePatch", () => {
     expect(validatePatch({ features: { mpi: true } }, m).ok).toBe(true);
     expect(validatePatch({ features: { telemetry: true } as never }, m).ok).toBe(false);
   });
+
+  it("refuses MPI, double precision and GPU as raw CMake overrides and points to the feature instead", () => {
+    for (const key of ["GMX_MPI", "GMX_DOUBLE", "GMX_GPU"]) {
+      const r = validatePatch({ overrides: { [key]: "ON" } }, m);
+      expect(r.ok).toBe(false);
+      expect(r.errors[0]).toMatch(/feature/i);
+    }
+  });
 });
+

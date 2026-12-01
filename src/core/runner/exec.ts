@@ -8,6 +8,8 @@ import { pipeline } from "node:stream/promises";
 
 export interface RunOptions {
   cwd?: string;
+  /** Base environment; defaults to process.env. `env` is applied on top of it. */
+  baseEnv?: NodeJS.ProcessEnv;
   env?: Record<string, string>;
   signal?: AbortSignal;
   onLine: (line: string) => void;
@@ -30,7 +32,7 @@ export function runCommand(command: string, args: string[], opts: RunOptions): P
     const unix = process.platform !== "win32";
     const child = spawn(command, args, {
       cwd: opts.cwd,
-      env: { ...process.env, ...opts.env },
+      env: { ...(opts.baseEnv ?? process.env), ...opts.env },
       stdio: ["ignore", "pipe", "pipe"],
       detached: unix,
       windowsHide: true,

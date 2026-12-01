@@ -48,7 +48,7 @@ export const ANSWER_SCHEMA = {
             },
             overrides: {
               type: "object",
-              description: "Allowed CMake options only, e.g. GMX_SIMD, GMX_GPU, CMAKE_CUDA_ARCHITECTURES.",
+              description: "Allowed CMake options only, e.g. GMX_SIMD or CMAKE_CUDA_ARCHITECTURES. GPU, MPI and double precision are features: change them under features, never here.",
               additionalProperties: { type: "string" },
             },
             jobs: { type: "integer", minimum: 1 },

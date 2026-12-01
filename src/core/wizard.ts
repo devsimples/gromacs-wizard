@@ -3,6 +3,7 @@
 import os from "node:os";
 import { posix } from "node:path";
 import { collectMachineReport } from "./probe/collect.js";
+import { toolEnv } from "./probe/env.js";
 import { availableMemory, hostPlatform, hostProbeDeps, listWslDistros, wslProbeDeps } from "./probe/host.js";
 import { FALLBACK_VERSION, TAGS_URL, parseReleaseTags } from "./releases.js";
 import { requirementsFor } from "./requirements.js";
@@ -104,6 +105,8 @@ export async function install(
     ...(opts.signal ? { signal: opts.signal } : {}),
     deps: {
       availableMemory,
+      // Same PATH the machine check used, so tools it found (e.g. Homebrew's cmake) can be started.
+      env: await toolEnv(),
       fetchText: async (url) => (await fetch(url, { signal: AbortSignal.timeout(15_000) })).text(),
     },
   });
