@@ -27,6 +27,6 @@ The project had a type check and unit tests for the core, but no linter or forma
 ## Consequences
 
 - `npm run verify` runs the type check, Biome, knip and the tests with coverage, the same gates as CI.
-- 223 tests; about 91% of lines covered (89% statements, 77% branches).
+- 232 tests; about 91% of lines covered (89% statements, 77% branches).
 - Writing the renderer tests found a bug: when the machine check failed, the app ran it again in an endless loop. It now waits for "Try again".
 - Code formatting is applied by Biome, not by hand: `npm run check:fix`.

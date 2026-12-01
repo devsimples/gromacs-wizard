@@ -17,6 +17,9 @@ vi.mock("./probe/host.js", () => ({
   availableMemory: async () => 8 * 1024 ** 3,
 }));
 
+// The login-shell environment comes from running the user's shell.
+vi.mock("./probe/env.js", () => ({ toolEnv: async () => ({ PATH: "/login/shell/bin", LC_ALL: "C" }) }));
+
 // The runner spawns real processes; here only what the wizard hands to it matters.
 const runner = vi.hoisted(() => ({ ctx: undefined as RunContext | undefined }));
 vi.mock("./runner/run-plan.js", () => ({
@@ -137,6 +140,8 @@ describe("install", () => {
     expect(runner.ctx?.onEvent).toBe(onEvent);
     expect(runner.ctx?.signal).toBeUndefined();
     expect(await runner.ctx?.deps.availableMemory()).toBe(8 * GiB);
+    // The same environment the machine check used, so the tools it found can be started.
+    expect(runner.ctx?.deps.env).toEqual({ PATH: "/login/shell/bin", LC_ALL: "C" });
   });
 
   it("reaches a WSL working folder through its Windows UNC path and passes the abort signal", async () => {
